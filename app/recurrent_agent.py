@@ -106,7 +106,7 @@ async def run_cycle(b:CycleIn):
     # without this, the same high-baseline module would monopolise all feedback.
     affinity_terms={
       "reasoning":("reason","prove","derive","logic","compare","hypothesis","calculate","analy"),
-      "memory":("remember","recall","previous","history","retrieve","stored","past","context"),
+      "memory":("memory","remember","recall","previous","history","retrieve","stored","past","context"),
       "world_model":("observe","observation","predict","forecast","state","sensor","environment","change"),
       "planning":("plan","steps","sequence","strategy","schedule","roadmap","priorit","next action"),
       "metacognition":("uncertainty","confidence","audit","evaluate","reflect","bias","limitation","verify")
