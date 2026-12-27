@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><meta name="description" content="NEXUS Omega — private, on-device AI chat.">
+<title>NEXUS Omega AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#0c1422;--line:#23334b;--text:#edf4ff;--muted:#91a4bf;--cyan:#61d9e8;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142b42 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.shell{max-width:1000px;margin:auto;padding:22px 16px 28px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #3b7185;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-size:25px;background:#0d2533}.brand strong{letter-spacing:.13em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.17em}
+.status{font-size:12px;color:var(--muted);text-align:right}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#65758c;margin-right:7px}.dot.good{background:#52d6a2}
+main{flex:1;display:flex;flex-direction:column;padding-top:22px}.intro h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 8px}.intro h1 span{color:var(--cyan)}.intro p{color:var(--muted);margin:0 0 18px}
+.controls,.notice,.chat,.composer{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#101b2d,#0c1421);box-shadow:0 16px 45px #0003}
+.controls{padding:14px;display:grid;gap:10px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row label{color:var(--muted);font-size:12px;flex:1}
+select,button,textarea{font:inherit}select{background:#0a1321;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
+button{border:0;border-radius:11px;padding:11px 15px;font-weight:650;cursor:pointer;background:linear-gradient(110deg,#67dce7,#8cc9ff);color:#07121d}
+button.secondary{background:#17253a;border:1px solid #30435d;color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:7px;background:#09111d;border-radius:20px;overflow:hidden;border:1px solid #203149}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .2s}
+#loadText{font-size:12px;color:var(--muted);min-height:18px}.notice{margin-top:12px;padding:12px 14px;color:var(--muted);font-size:12px}
+.chat{margin-top:14px;flex:1;min-height:320px;display:flex;flex-direction:column;overflow:hidden}.chathead{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.messages{padding:16px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:260px;max-height:55vh;overflow:auto}
+.msg{max-width:90%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#16364a;border:1px solid #28566b}.msg.ai{align-self:flex-start;background:#121f32;border:1px solid #2a3a53}.msg .who{font-size:10px;letter-spacing:.12em;color:var(--cyan);margin-bottom:5px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:420px}.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:5px}
+.composer{margin-top:12px;padding:12px}.composer textarea{width:100%;resize:vertical;min-height:65px;max-height:180px;background:transparent;border:0;outline:0;color:var(--text);padding:5px}.composerfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
+a{color:var(--cyan)}footer{padding:16px 2px 0;color:#7488a4;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.shell{padding:12px 10px 18px}.status{font-size:10px}.messages{max-height:52vh}.msg{max-width:96%}.row button{flex:1}}
+</style></head>
+<body><div class="shell">
+<header><div class="brand"><div class="logo">Ω</div><div><strong>NEXUS OMEGA</strong><small>PRIVATE ON-DEVICE INTELLIGENCE</small></div></div><div class="status"><span class="dot" id="dot"></span><span id="state">Model not loaded</span></div></header>
+<main><section class="intro"><h1>Think. Connect. <span>Discover.</span></h1><p>Your AI runs on this device. No API key, account, or paid inference service.</p></section>
+<section class="controls"><div class="row"><label for="model">LOCAL MODEL<br><select id="model"><option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 0.5B · balanced</option><option value="Qwen2.5-0.5B-Instruct-q4f32_1-MLC">Qwen 2.5 · 0.5B · compatibility</option></select></label><button id="load">Load AI model</button><button id="unload" class="secondary" disabled>Unload</button></div><div class="progress"><div class="bar" id="bar"></div></div><div id="loadText">The first load downloads model files (hundreds of MB) and caches them in this browser.</div></section>
+<div class="notice" id="notice">Privacy: prompts and chat history stay in this browser. Model/runtime files are downloaded from public open-source distribution servers. WebGPU is required; some phones or browsers may not support it.</div>
+<section class="chat"><div class="chathead"><span>CONVERSATION</span><span id="modelName">NEXUS LOCAL ENGINE</span></div><div class="messages" id="messages"><div class="empty"><b>NEXUS is ready to initialise.</b>Load the model once, then ask a question. Your conversations are saved on this device.</div></div></section>
+<form class="composer" id="form"><textarea id="prompt" placeholder="Message NEXUS… (Enter to send)" required></textarea><div class="composerfoot"><span>On-device inference · Qwen 2.5 0.5B</span><div class="row"><button type="button" class="secondary" id="clear">Clear chat</button><button id="send" type="submit" disabled>Send ↗</button></div></div></form>
+</main><footer><span>NEXUS Omega · Experimental local AI</span><span><a href="https://github.com/ggntanishgupta-ai/Nexus-Omega">Source code</a> · <a href="https://github.com/mlc-ai/web-llm">Runtime</a></span></footer>
+</div><script type="module" src="./nexus-ai.js"></script></body></html>
