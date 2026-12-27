@@ -1,10 +1,8 @@
 # NEXUS Omega
 
-**NEXUS Omega 0.6.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
+**NEXUS Omega 0.7.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
 
-## Core architecture
-
-5. **Experimental cognitive architecture** — an inspectable global-workspace competition/broadcast mechanism, persistent goals, prediction/outcome tracking, provisional beliefs and a metacognitive dashboard. These mechanisms are inspired by cognitive science and are not evidence of subjective consciousness.
+## Experimental cognitive architecture (0.7.0)\n\n- **Global workspace:** the existing specialist-candidate competition and persistent broadcast history remain available.\n- **Active-inference-inspired world model:** persistent variables, confidence-weighted observation updates, and transparent epistemic/pragmatic/risk action ranking.\n- **Integration and self-monitoring:** module-graph connectivity metrics and timestamped process-state snapshots with uncertainty/error alerts. These are engineering proxies, not IIT Phi or proof of awareness.\n\n## Core architecture\n\n5. **Experimental cognitive architecture** — an inspectable global-workspace competition/broadcast mechanism, persistent goals, prediction/outcome tracking, provisional beliefs and a metacognitive dashboard. These mechanisms are inspired by cognitive science and are not evidence of subjective consciousness.
 6. **Federated open research** — searches Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv in parallel, deduplicates records and reports provider availability. This is broad open scholarly coverage, not every publisher or subscription database.
 7. **Knowledge discovery** — extracts candidate terms from uploaded documents with corpus TF-IDF and proposes statistically similar cross-domain concept links. It is an explainable lexical baseline, not semantic understanding; people review links before saving them.
 
@@ -22,7 +20,7 @@
 - Upload and persist TXT, Markdown, CSV and JSON research notes (1 MB per file); uploaded text is included in configured local-model chat context
 - Explainable cross-domain connection suggestions; uploaded-document terms are extracted and compared with corpus TF-IDF, with human review required
 - Federated search across five open scholarly indexes: Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv
-- Experimental global workspace with transparent candidate scoring and broadcast history
+- Experimental global workspace with transparent candidate scoring and broadcast history\n- Persistent world-state variables with reliability-weighted observation updates\n- Expected-free-energy-inspired action ranking balancing information value, usefulness and risk\n- Integration graph metrics and structured process self-monitoring snapshots
 - Persistent research goals, prediction/outcome tracking, prediction-error signals and provisional evidence-linked beliefs
 - Chat history stored in SQLite
 - Optional local Ollama chat; project memories and recent source records are included as context
