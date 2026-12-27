@@ -1,6 +1,6 @@
 # NEXUS Omega
 
-**NEXUS Omega 0.4.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
+**NEXUS Omega 0.5.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
 
 ## Core architecture
 
@@ -12,7 +12,9 @@
 
 ## Features
 
-- Responsive single-page interface for mobile and desktop browsers
+- Refreshed responsive research workspace UI for mobile and desktop browsers
+- Upload and persist TXT, Markdown, CSV and JSON research notes (1 MB per file); uploaded text is included in configured local-model chat context
+- Explainable cross-domain connection suggestions based on shared vocabulary; suggestions require human review
 - Chat history stored in SQLite
 - Optional local Ollama chat; project memories and recent source records are included as context
 - Public scholarly metadata retrieval without a paid API key
@@ -58,7 +60,7 @@ Restart the server after setting the environment variables. If no model is confi
 pytest -q
 ```
 
-The tests cover health, bootstrap data, query expansion, evidence-labelled concept links, research-cycle bounds, portable backup export, introspection records and experiment lifecycle updates. They are not a full security, load or provider-integration certification.
+The tests cover health, bootstrap data, query expansion, evidence-labelled concept links, cross-domain suggestion generation, text-document upload, research-cycle bounds, portable backup export, introspection records and experiment lifecycle updates. They are not a full security, load or provider-integration certification.
 
 ## Important boundaries
 
