@@ -116,3 +116,62 @@ if(nexusKey){unlockWorkspace(nexusKey).catch(()=>{sessionStorage.removeItem("nex
 else if($("#loginOverlay"))$("#loginOverlay").hidden=false;
 
 $("#runs")?.addEventListener("click",async e=>{const id=e.target.dataset.export;if(!id)return;try{const r=await fetch("/api/export/"+encodeURIComponent(id),{headers:{"X-Nexus-Key":nexusKey}});if(!r.ok)throw new Error("Report download failed");const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nexus-research-report.md";a.click();URL.revokeObjectURL(a.href);}catch(err){alert(err.message);}});
+
+
+// NEXUS Omega 0.6 — cognitive architecture and federated discovery UI.
+async function loadCognition(){
+  try{
+    const d=await api("/api/cognition/dashboard");
+    const c=d.counts;
+    $("#cognitionStats").innerHTML=[
+      ["Workspace broadcasts",c.broadcasts],["Active goals",c.active_goals],
+      ["Pending predictions",c.pending_predictions],["Tracked beliefs",c.beliefs]
+    ].map(([k,v])=>'<div class="stat"><strong>'+v+'</strong><span>'+k+'</span></div>').join("");
+    $("#workspaceHistory").innerHTML=d.broadcasts.length?d.broadcasts.map(x=>'<div><b>'+esc(x.winning_module)+'</b><span>'+new Date(x.created_at).toLocaleString()+' · score '+Number(x.score).toFixed(2)+'</span><span>'+esc(x.content)+'</span></div>').join(""):'<p>No workspace broadcasts yet.</p>';
+    $("#cognitionBroadcasts").innerHTML=d.broadcasts.length?d.broadcasts.map(x=>'<div class="item"><b>'+esc(x.winning_module)+' · '+Number(x.score).toFixed(2)+'</b><p>'+esc(x.content)+'</p><small>'+new Date(x.created_at).toLocaleString()+'</small></div>').join(""):'<div class="empty">No broadcasts yet. Submit candidate information above.</div>';
+    $("#cognitionGoals").innerHTML=d.goals.length?d.goals.map(x=>'<div class="item"><b>'+esc(x.goal)+'</b><p>'+esc(x.success_criteria||"No success criteria defined")+'</p><small>'+esc(x.status)+' · priority '+x.priority+'</small></div>').join(""):'<div class="empty">No goals recorded yet.</div>';
+    $("#cognitionPredictions").innerHTML=d.predictions.length?d.predictions.map(x=>'<div class="item"><b>'+esc(x.prediction)+'</b><p>Expected: '+esc(x.expected)+'</p><small>'+esc(x.status)+' · confidence '+x.confidence+'</small>'+(x.status==="pending"?'<form class="outcome-form" data-prediction="'+esc(x.id)+'"><input name="observed" placeholder="What actually happened?" required><input name="error_score" type="number" min="0" max="1" step="0.05" placeholder="Prediction error 0–1" required><button class="secondary">Evaluate prediction</button></form>':'<p>Observed: '+esc(x.observed)+' · error: '+x.error_score+'</p>')+'</div>').join(""):'<div class="empty">No predictions yet.</div>';
+  }catch(e){$("#cognitionStats").innerHTML='<div class="item">Cognitive API unavailable: '+esc(e.message)+'</div>';}
+}
+document.querySelectorAll('.nav[data-view="self"]').forEach(b=>b.addEventListener("click",loadCognition));
+$("#workspaceForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    const candidate={module:$("#workspaceModule").value.trim(),content:$("#workspaceContent").value.trim(),salience:Number($("#workspaceSalience").value),confidence:0.65,uncertainty:0.55,relevance:0.8,tags:["user-submitted"]};
+    const r=await api("/api/cognition/workspace",{method:"POST",body:JSON.stringify({candidates:[candidate]})});
+    $("#workspaceResult").textContent="Broadcast selected from "+r.ranked_candidates.length+" candidate(s): "+r.winner.module+" · score "+r.winner.score+". "+r.note;
+    $("#workspaceForm").reset();$("#workspaceModule").value="reasoning";$("#workspaceSalience").value="0.7";await loadCognition();
+  }catch(err){$("#workspaceResult").textContent="Workspace error: "+err.message;}
+});
+$("#goalForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();try{await api("/api/cognition/goals",{method:"POST",body:JSON.stringify({goal:$("#cognitionGoal").value.trim(),success_criteria:$("#goalCriteria").value.trim(),priority:0.7})});e.target.reset();await loadCognition();}catch(err){alert("Could not save goal: "+err.message);}
+});
+$("#predictionForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();try{await api("/api/cognition/predictions",{method:"POST",body:JSON.stringify({prediction:$("#predictionText").value.trim(),expected:$("#predictionExpected").value.trim(),confidence:Number($("#predictionConfidence").value)})});e.target.reset();$("#predictionConfidence").value="0.6";await loadCognition();}catch(err){alert("Could not save prediction: "+err.message);}
+});
+$("#cognitionPredictions")?.addEventListener("submit",async e=>{
+  if(!e.target.matches(".outcome-form"))return;e.preventDefault();const id=e.target.dataset.prediction;const fd=new FormData(e.target);
+  try{await api("/api/cognition/predictions/"+encodeURIComponent(id)+"/outcome",{method:"POST",body:JSON.stringify({observed:fd.get("observed"),error_score:Number(fd.get("error_score"))})});await loadCognition();}catch(err){alert("Could not evaluate prediction: "+err.message);}
+});
+$("#federatedForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();const query=$("#federatedQuery").value.trim();$("#federatedStatus").textContent="Searching five open scholarly indexes in parallel…";$("#federatedResults").innerHTML="";
+  try{
+    const r=await api("/api/research/federated",{method:"POST",body:JSON.stringify({query,max_results_per_provider:Number($("#federatedLimit").value)})});
+    $("#federatedStatus").textContent=r.retrieved+" unique records · "+Object.entries(r.providers).map(([k,v])=>k+": "+(v.ok?v.count+" results":"unavailable")).join(" · ")+" · "+r.coverage_note;
+    $("#federatedResults").innerHTML=r.sources.map(s=>'<div class="item"><b>'+esc(s.title)+'</b><small>'+esc(s.provider)+' · '+esc(s.year||"Year unavailable")+'</small><p>'+esc((s.abstract||"No abstract supplied").slice(0,520))+'</p>'+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">Open source ↗</a>':'')+'</div>').join("")||'<div class="empty">No records returned. Try a broader query.</div>';
+  }catch(err){$("#federatedStatus").textContent="Search failed: "+err.message;}
+});
+$("#discoverKnowledge")?.addEventListener("click",async()=>{
+  $("#knowledgeDiscoveryStatus").textContent="Extracting candidate terms from uploaded documents and comparing concepts…";
+  try{
+    const r=await api("/api/knowledge/discover",{method:"POST",body:"{}"});
+    $("#knowledgeDiscoveryStatus").textContent="Scanned "+r.documents_scanned+" documents · created "+r.concepts_created.length+" candidate concepts · found "+r.suggestions.length+" possible links. "+r.method;
+    const host=$("#connectionSuggestions");
+    host.innerHTML=r.suggestions.map(s=>'<div class="item"><b>'+esc(s.source)+' ↔ '+esc(s.target)+'</b><p>Similarity: '+s.similarity+' · '+esc(s.evidence)+'</p><button class="secondary" data-kg-source="'+esc(s.source_id)+'" data-kg-target="'+esc(s.target_id)+'">Approve relationship</button></div>').join("")||'<div class="empty">No candidate links yet. Upload more notes or add concept descriptions.</div>';
+    await refresh();
+  }catch(err){$("#knowledgeDiscoveryStatus").textContent="Discovery failed: "+err.message;}
+});
+$("#connectionSuggestions")?.addEventListener("click",async e=>{
+  const a=e.target.dataset.kgSource,b=e.target.dataset.kgTarget;if(!a||!b)return;
+  try{await api("/api/edges",{method:"POST",body:JSON.stringify({source_id:a,target_id:b,relation:"possible_topic_similarity",evidence:"TF-IDF statistical similarity; user approved after review.",confidence:0.3})});e.target.textContent="Relationship saved";e.target.disabled=true;await refresh();}catch(err){alert("Could not add relationship: "+err.message);}
+});
