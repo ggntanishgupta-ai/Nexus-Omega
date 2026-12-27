@@ -27,3 +27,11 @@ The named volume `nexus_data` stores SQLite continuity data. Export a JSON snaps
 
 ## Limits
 This package does not supply compute, a domain, model weights, or an AI API. Free hosting availability and persistence depend on the host's terms and quotas. Functional self-model and cognitive experiments are research instrumentation, not evidence of subjective consciousness.
+
+
+## Connect a hosted AI model
+The chat interface uses the first configured provider in this order: Gemini API, OpenAI-compatible endpoint, then Ollama.
+
+For Gemini, set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in the hosting provider's secret/environment settings, then restart the service. Never put the key in browser JavaScript, GitHub source files, screenshots, or chat messages. Gemini API access and free-tier eligibility depend on Google's current account and project requirements; usage limits apply. Free-tier prompts may be used by Google to improve its products, so do not send sensitive personal information. An adult account owner should handle any provider registration or credential setup where required.
+
+The existing NEXUS chat page becomes the AI chat once a provider is configured. Without a provider key or reachable Ollama service, it remains a saved conversation workspace and does not generate model responses.
