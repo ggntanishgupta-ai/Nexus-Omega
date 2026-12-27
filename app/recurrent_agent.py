@@ -2,7 +2,7 @@ from __future__ import annotations
 """Recurrent cognitive loop and bounded, feedback-driven policy adaptation.
 This is an inspectable agent scaffold, not a conscious system or a trained foundation model.
 """
-import json, os, sqlite3, uuid
+import json, os, sqlite3, uuid\nimport httpx
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -73,7 +73,7 @@ def run_cycle(b:CycleIn):
     return {"cycle_id":cid,"task":b.task,"workspace_winner":winner,"all_specialist_outputs":ranked,
             "world_state_used":world,"active_goals_used":goals,
             "next_cycle":"Submit observations and feedback; the next cycle will use updated world state and learned module weights.",
-            "learning_status":{m:learned[m] for m in MODULES},
+            "learning_status":{m:learned[m] for m in MODULES},"generation_mode":model_mode,"model_note":model_note,
             "epistemic_note":"Specialist outputs are rule-based scaffolds, not independent intelligent neural networks. Connect a language model for genuine generative reasoning."}
 
 @router.post("/feedback/{cycle_id}")
