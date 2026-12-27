@@ -628,3 +628,45 @@ app.include_router(advanced_cognition_router)
 
 from .recurrent_agent import router as recurrent_agent_router
 app.include_router(recurrent_agent_router)
+
+
+# NEXUS Cloud control-plane telemetry.
+@app.get("/cloud", response_class=HTMLResponse)
+def cloud_home():
+    return (BASE / "static" / "cloud.html").read_text(encoding="utf-8")
+
+@app.get("/api/cloud/status")
+def cloud_status():
+    import shutil
+    db_size = DB_PATH.stat().st_size if DB_PATH.exists() else 0
+    with conn() as c:
+        project_count = c.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
+    def human_size(n):
+        units = ("B", "KB", "MB", "GB")
+        value = float(n)
+        for unit in units:
+            if value < 1024 or unit == units[-1]:
+                return f"{value:.1f} {unit}" if unit != "B" else f"{int(value)} B"
+            value /= 1024
+    hosted = bool(LLM_BASE_URL and LLM_MODEL)
+    ollama = bool(OLLAMA_MODEL)
+    return {
+        "ok": True,
+        "version": app.version,
+        "database": {"connected": True, "size_bytes": db_size,
+                     "size_human": human_size(db_size), "path": str(DB_PATH)},
+        "workspace": {"projects": project_count},
+        "model": {
+            "active": hosted or ollama,
+            "name": LLM_MODEL or OLLAMA_MODEL or None,
+            "hosted_configured": hosted,
+            "base_url": LLM_BASE_URL or None,
+            "hosted_name": LLM_MODEL or None,
+            "key_present": bool(LLM_API_KEY),
+            "ollama_configured": ollama,
+            "ollama_url": OLLAMA_BASE,
+            "ollama_name": OLLAMA_MODEL or None
+        },
+        "runtime": {"python": __import__("platform").python_version(),
+                    "disk_free_bytes": shutil.disk_usage(str(DB_PATH.parent)).free}
+    }
