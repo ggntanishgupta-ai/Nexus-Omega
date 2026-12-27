@@ -118,3 +118,17 @@ def test_consciousness_experiment_lifecycle():
     })
     assert updated.status_code == 200
     assert updated.json()["status"] == "inconclusive"
+
+
+def test_text_document_upload_is_persisted_and_listed():
+    response = client.post("/api/documents", files={"file": ("research-note.txt", "neural systems connect biology and computing", "text/plain")})
+    assert response.status_code == 200
+    data = client.get("/api/bootstrap").json()
+    assert any(item["filename"] == "research-note.txt" for item in data["documents"])
+
+def test_cross_domain_connection_suggestions_are_explainable():
+    client.post("/api/concepts", json={"label": "Adaptive networks", "domain": "biology", "summary": "distributed adaptive networks"})
+    client.post("/api/concepts", json={"label": "Adaptive computing", "domain": "computer science", "summary": "adaptive networks in computing"})
+    response = client.post("/api/connections/suggest", json={})
+    assert response.status_code == 200
+    assert response.json()["method"].startswith("Lexical overlap")
