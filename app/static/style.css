@@ -35,3 +35,8 @@ textarea,input,select{border-radius:10px}textarea:focus,input:focus{box-shadow:0
 .quick-prompts button{background:#111d2c;border:1px solid #293d53;border-radius:20px;padding:9px 13px;color:#a9c4d1;font-size:10px;cursor:pointer}
 .quick-prompts button:hover{border-color:#4b9ca7;color:var(--cyan)}
 @media(max-width:620px){.upload-zone{display:grid}.upload-zone input{max-width:100%;width:100%}.upload-zone button{width:100%}.hero h1{font-size:35px}}
+
+.login-overlay{position:fixed;inset:0;z-index:9999;background:#070b13f5;display:grid;place-items:center;padding:20px;backdrop-filter:blur(16px)}
+.login-overlay[hidden]{display:none}.login-card{width:min(420px,100%);padding:30px;border:1px solid #36536b;border-radius:18px;background:linear-gradient(145deg,#142236,#0c1422);display:grid;gap:14px;box-shadow:0 25px 80px #0008}
+.login-card h2{font-size:26px;margin:0}.login-card p,.login-card small{color:#9aacc1;font-size:12px}.login-card input{padding:14px;border:1px solid #354a60;background:#091321;color:#fff;border-radius:10px}.login-card label{font-size:9px;letter-spacing:.15em;color:#9bece5}
+#lockWorkspace{margin:8px 0 14px auto;display:block}
