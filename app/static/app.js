@@ -175,3 +175,30 @@ $("#connectionSuggestions")?.addEventListener("click",async e=>{
   const a=e.target.dataset.kgSource,b=e.target.dataset.kgTarget;if(!a||!b)return;
   try{await api("/api/edges",{method:"POST",body:JSON.stringify({source_id:a,target_id:b,relation:"possible_topic_similarity",evidence:"TF-IDF statistical similarity; user approved after review.",confidence:0.3})});e.target.textContent="Relationship saved";e.target.disabled=true;await refresh();}catch(err){alert("Could not add relationship: "+err.message);}
 });
+\n
+/* NEXUS Omega 0.8 recurrent agent and feedback learning */
+async function loadAgentLearning(){
+ try{
+  const d=await api("/api/agent/learning/status");
+  $("#agentLearningStats").innerHTML=[["Cognitive cycles",d.cycles],["Feedback events",d.feedback_events],["Adaptive modules",Object.keys(d.module_weights).length]].map(([k,v])=>'<div class="stat"><strong>'+v+'</strong><span>'+k+'</span></div>').join("");
+  $("#agentWeights").innerHTML=Object.entries(d.module_weights).map(([m,v])=>'<div><b>'+esc(m)+'</b><span>Routing weight '+Number(v.weight).toFixed(3)+' · feedback '+v.observations+'</span></div>').join("");
+ }catch(e){$("#agentLearningStats").innerHTML='<div class="item">Learning status unavailable: '+esc(e.message)+'</div>';}
+}
+$("#agentCycleForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const host=$("#agentCycleResult");host.innerHTML='<div class="item">Running specialist modules and global competition…</div>';
+ try{
+  const r=await api("/api/agent/cycle",{method:"POST",body:JSON.stringify({task:$("#agentTask").value.trim(),context:$("#agentContext").value.trim()})});
+  host.innerHTML='<div class="item"><b>Workspace winner: '+esc(r.workspace_winner.module)+'</b><p>'+esc(r.workspace_winner.content)+'</p><small>Score '+r.workspace_winner.score+' · cycle '+esc(r.cycle_id)+'</small><p>Did this module help? Your rating updates its bounded routing weight.</p><div class="experiment-actions"><button class="secondary" data-agent-feedback="'+esc(r.cycle_id)+'" data-reward="1">Helpful</button><button class="secondary" data-agent-feedback="'+esc(r.cycle_id)+'" data-reward="0">Neutral</button><button class="secondary" data-agent-feedback="'+esc(r.cycle_id)+'" data-reward="-1">Not helpful</button></div></div>'+r.all_specialist_outputs.map(x=>'<div class="item"><b>'+esc(x.module)+' · '+x.score+'</b><p>'+esc(x.content)+'</p><small>Base '+x.base_score+' × learned weight '+x.learned_weight+'</small></div>').join("");
+  await loadAgentLearning();
+ }catch(err){host.textContent="Cycle failed: "+err.message;}
+});
+$("#agentCycleResult")?.addEventListener("click",async e=>{
+ const id=e.target.dataset.agentFeedback;if(!id)return;
+ try{const r=await api("/api/agent/feedback/"+encodeURIComponent(id),{method:"POST",body:JSON.stringify({reward:Number(e.target.dataset.reward),notes:"Explicit user feedback"})});e.target.parentElement.innerHTML='<small>Feedback saved. '+esc(r.module)+' routing weight: '+Number(r.previous_weight).toFixed(3)+' → '+Number(r.updated_weight).toFixed(3)+'</small>';await loadAgentLearning();}catch(err){alert("Feedback failed: "+err.message);}
+});
+$("#agentLearningRefresh")?.addEventListener("click",loadAgentLearning);
+$("#agentBenchmark")?.addEventListener("click",async()=>{
+ const host=$("#agentBenchmarkResult");host.textContent="Running fixed routing checks…";
+ try{const r=await api("/api/agent/learning/benchmark");host.textContent="Adaptive routing accuracy: "+(100*r.adaptive_accuracy).toFixed(0)+"% · baseline: "+(100*r.baseline_accuracy).toFixed(0)+"% · "+r.sample_size+" synthetic cases. "+r.warning;}catch(e){host.textContent="Benchmark failed: "+e.message;}
+});
+document.querySelectorAll('.nav[data-view="self"]').forEach(b=>b.addEventListener("click",loadAgentLearning));
