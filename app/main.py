@@ -15,6 +15,9 @@ DB_PATH = Path(os.getenv("NEXUS_DB", ROOT / "data" / "nexus.db"))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 OLLAMA_BASE = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "")
+LLM_BASE_URL = os.getenv("NEXUS_LLM_BASE_URL", "").rstrip("/")
+LLM_API_KEY = os.getenv("NEXUS_LLM_API_KEY", "")
+LLM_MODEL = os.getenv("NEXUS_LLM_MODEL", "")
 
 app = FastAPI(title="NEXUS Omega", version="0.5.0",
               description="Local-first research workspace with self-model, continuity and connected knowledge.")
@@ -184,16 +187,22 @@ def audit(project_id, event, detail=None):
                   (str(uuid.uuid4()), project_id, event, json.dumps(detail or {}), now()))
 
 async def ollama_chat(messages):
-    if not OLLAMA_MODEL:
-        return None
     try:
         async with httpx.AsyncClient(timeout=90) as client:
-            r = await client.post(f"{OLLAMA_BASE}/api/chat",
-                json={"model": OLLAMA_MODEL, "stream": False, "messages": messages})
-            r.raise_for_status()
-            return r.json().get("message", {}).get("content")
+            if LLM_BASE_URL and LLM_MODEL:
+                headers = {"Authorization": f"Bearer {LLM_API_KEY}"} if LLM_API_KEY else {}
+                r = await client.post(f"{LLM_BASE_URL}/chat/completions", headers=headers,
+                    json={"model":LLM_MODEL,"messages":messages,"stream":False})
+                r.raise_for_status()
+                return r.json()["choices"][0]["message"]["content"]
+            if OLLAMA_MODEL:
+                r = await client.post(f"{OLLAMA_BASE}/api/chat",
+                    json={"model":OLLAMA_MODEL,"stream":False,"messages":messages})
+                r.raise_for_status()
+                return r.json().get("message",{}).get("content")
+            return None
     except Exception as e:
-        return f"Local model unavailable ({type(e).__name__}). Research and memory features remain available."
+        return f"Configured model unavailable ({type(e).__name__}). Research and memory features remain available."
 
 @app.get("/", response_class=HTMLResponse)
 def home():
@@ -204,7 +213,7 @@ def health():
     with conn() as c:
         projects = c.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
     return {"ok": True, "version": app.version, "database": "connected", "projects": projects,
-            "ollama_configured": bool(OLLAMA_MODEL), "model": OLLAMA_MODEL or None}
+            "ollama_configured": bool(OLLAMA_MODEL), "hosted_model_configured": bool(LLM_BASE_URL and LLM_MODEL), "model": (LLM_MODEL or OLLAMA_MODEL) or None}
 
 @app.get("/api/bootstrap")
 def bootstrap():
