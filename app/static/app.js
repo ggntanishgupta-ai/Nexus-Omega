@@ -1,10 +1,21 @@
 const $ = s => document.querySelector(s);
 let state = null;
+let nexusKey = sessionStorage.getItem("nexus_access_key") || "";
 const api = async (url, opts={}) => {
-  const r = await fetch(url,{headers:{"Content-Type":"application/json"},...opts});
+  const headers = {...(opts.headers||{}), "X-Nexus-Key":nexusKey};
+  if (!(opts.body instanceof FormData) && !headers["Content-Type"]) headers["Content-Type"]="application/json";
+  const r = await fetch(url,{...opts,headers});
   if(!r.ok) throw new Error((await r.text()).slice(0,300));
   return r.json();
 };
+async function unlockWorkspace(key){
+  const r=await fetch("/api/bootstrap",{headers:{"X-Nexus-Key":key}});
+  if(!r.ok) throw new Error(r.status===401?"That access key is incorrect.":(await r.text()).slice(0,200));
+  nexusKey=key;sessionStorage.setItem("nexus_access_key",key);
+  $("#loginOverlay").hidden=true;
+  state=await r.json();
+  renderMessages(state.messages);renderRuns(state.runs);renderConcepts();renderMemory(state.memories);renderSelf(state.self_model);renderEvents(state.events);renderConsciousness();renderDocuments(state.documents||[]);
+}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function show(view){
   document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
@@ -93,7 +104,13 @@ $("#experimentForm").addEventListener("submit",async e=>{e.preventDefault();try{
 $("#experiments").addEventListener("click",async e=>{const id=e.target.dataset.expUpdate;if(!id)return;const select=document.querySelector(`[data-exp-status="${CSS.escape(id)}"]`);const existing=(state.consciousness_experiments||[]).find(x=>x.id===id);try{await api(`/api/consciousness/experiments/${id}`,{method:"PATCH",body:JSON.stringify({status:select.value,result:document.querySelector(`[data-exp-result="${CSS.escape(id)}"]`).value,interpretation:document.querySelector(`[data-exp-interpretation="${CSS.escape(id)}"]`).value})});await refresh();}catch(err){alert("Could not update experiment: "+err.message);}});
 
 function renderDocuments(rows){const host=$("#documents");if(!host)return;host.innerHTML=rows.length?rows.map(d=>'<div class="item"><b>'+esc(d.filename)+'</b><small>'+new Date(d.created_at).toLocaleString()+'</small><button class="secondary" data-delete-doc="'+esc(d.id)+'">Remove file</button></div>').join(""):'<p>No files uploaded yet.</p>';}
-$("#uploadForm")?.addEventListener("submit",async e=>{e.preventDefault();const file=$("#documentFile").files[0];if(!file)return;$("#uploadStatus").textContent="Uploading…";const data=new FormData();data.append("file",file);try{const r=await fetch("/api/documents",{method:"POST",body:data});if(!r.ok)throw new Error((await r.text()).slice(0,200));const out=await r.json();$("#uploadStatus").textContent=out.filename+" saved · "+out.characters+" characters";$("#uploadForm").reset();await refresh();}catch(err){$("#uploadStatus").textContent="Upload failed: "+err.message;}});
+$("#uploadForm")?.addEventListener("submit",async e=>{e.preventDefault();const file=$("#documentFile").files[0];if(!file)return;$("#uploadStatus").textContent="Uploading…";const data=new FormData();data.append("file",file);try{const r=await fetch("/api/documents",{method:"POST",body:data,headers:{"X-Nexus-Key":nexusKey}});if(!r.ok)throw new Error((await r.text()).slice(0,200));const out=await r.json();$("#uploadStatus").textContent=out.filename+" saved · "+out.characters+" characters";$("#uploadForm").reset();await refresh();}catch(err){$("#uploadStatus").textContent="Upload failed: "+err.message;}});
 $("#documents")?.addEventListener("click",async e=>{const id=e.target.dataset.deleteDoc;if(!id)return;try{await api("/api/documents/"+id,{method:"DELETE"});await refresh();}catch(err){alert(err.message);}});
 $("#suggestConnections")?.addEventListener("click",async()=>{const host=$("#connectionSuggestions");host.innerHTML='<div class="item">Finding explainable cross-domain overlaps…</div>';try{const r=await api("/api/connections/suggest",{method:"POST",body:"{}"});host.innerHTML='<div class="item"><b>'+r.suggestions.length+' possible links</b><small>'+esc(r.method)+'</small></div>'+r.suggestions.map(s=>'<div class="item"><b>'+esc(s.source)+' ↔ '+esc(s.target)+'</b><p>Shared terms: '+esc(s.shared_terms.join(", "))+'</p><small>'+esc(s.reason)+'</small><button class="secondary" data-accept-source="'+esc(s.source_id)+'" data-accept-target="'+esc(s.target_id)+'">Add relationship</button></div>').join("");if(!r.suggestions.length)host.innerHTML+='<p>No overlaps found. Add richer concept descriptions.</p>';}catch(err){host.textContent="Suggestion error: "+err.message;}});
 $("#connectionSuggestions")?.addEventListener("click",async e=>{const a=e.target.dataset.acceptSource,b=e.target.dataset.acceptTarget;if(!a||!b)return;try{await api("/api/edges",{method:"POST",body:JSON.stringify({source_id:a,target_id:b,relation:"possible_cross_domain_overlap",evidence:"Suggested by shared vocabulary; human review required.",confidence:0.35})});await refresh();$("#suggestConnections").click();}catch(err){alert(err.message);}});
+
+$("#loginForm")?.addEventListener("submit",async e=>{e.preventDefault();const key=$("#accessKey").value;$("#loginError").textContent="Checking…";try{await unlockWorkspace(key);}catch(err){$("#loginError").textContent=err.message;}});
+$("#lockWorkspace")?.addEventListener("click",()=>{sessionStorage.removeItem("nexus_access_key");nexusKey="";$("#loginOverlay").hidden=false;$("#accessKey").value="";});
+$("#downloadBackup")?.addEventListener("click",async()=>{try{const r=await fetch("/api/backup",{headers:{"X-Nexus-Key":nexusKey}});if(!r.ok)throw new Error("Backup failed");const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nexus-omega-backup.json";a.click();URL.revokeObjectURL(a.href);}catch(e){alert(e.message);}});
+if(nexusKey){unlockWorkspace(nexusKey).catch(()=>{sessionStorage.removeItem("nexus_access_key");nexusKey="";$("#loginOverlay").hidden=false;});}
+else if($("#loginOverlay"))$("#loginOverlay").hidden=false;
