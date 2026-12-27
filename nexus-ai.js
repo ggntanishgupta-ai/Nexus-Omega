@@ -60,4 +60,5 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 $("clear").addEventListener("click",()=>{history=[];save();render();});
 try{history=JSON.parse(localStorage.getItem(STORE)||"[]");if(!Array.isArray(history))history=[];}catch{history=[];}
 render();
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 if(!("gpu" in navigator)){setState("WebGPU unavailable");progress("This browser does not support WebGPU. Try another supported browser/device.",0);}
