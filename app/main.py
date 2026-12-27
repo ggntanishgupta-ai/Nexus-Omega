@@ -19,7 +19,7 @@ LLM_BASE_URL = os.getenv("NEXUS_LLM_BASE_URL", "").rstrip("/")
 LLM_API_KEY = os.getenv("NEXUS_LLM_API_KEY", "")
 LLM_MODEL = os.getenv("NEXUS_LLM_MODEL", "")
 
-app = FastAPI(title="NEXUS Omega", version="0.6.0",
+app = FastAPI(title="NEXUS Omega", version="0.7.0",
               description="Local-first research workspace with self-model, continuity and connected knowledge.")
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
@@ -621,3 +621,6 @@ def conversation(conversation_id:str):
 # Experimental functional cognitive architecture and federated open research.
 from .cognition import router as cognition_router
 app.include_router(cognition_router)
+
+from .advanced_cognition import router as advanced_cognition_router
+app.include_router(advanced_cognition_router)
