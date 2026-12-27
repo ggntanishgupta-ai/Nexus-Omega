@@ -202,7 +202,7 @@ async def ollama_chat(messages):
     try:
         async with httpx.AsyncClient(timeout=90) as client:
             if GEMINI_API_KEY:
-                system_text = "\\n\\n".join(x["content"] for x in messages if x.get("role") == "system")
+                system_text = "\n\n".join(x["content"] for x in messages if x.get("role") == "system")
                 contents = []
                 for item in messages:
                     role = item.get("role")
@@ -223,7 +223,7 @@ async def ollama_chat(messages):
                 response.raise_for_status()
                 data = response.json()
                 parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-                answer = "\\n".join(part.get("text", "") for part in parts if part.get("text"))
+                answer = "\n".join(part.get("text", "") for part in parts if part.get("text"))
                 if not answer:
                     raise RuntimeError("Gemini returned no text; check model access or safety filters.")
                 return answer
@@ -694,6 +694,7 @@ def cloud_status():
             value /= 1024
     hosted = bool(LLM_BASE_URL and LLM_MODEL)
     ollama = bool(OLLAMA_MODEL)
+    gemini = bool(GEMINI_API_KEY)
     return {
         "ok": True,
         "version": app.version,
@@ -701,8 +702,11 @@ def cloud_status():
                      "size_human": human_size(db_size), "path": str(DB_PATH)},
         "workspace": {"projects": project_count},
         "model": {
-            "active": hosted or ollama,
-            "name": LLM_MODEL or OLLAMA_MODEL or None,
+            "active": hosted or ollama or gemini,
+            "provider": active_model()["provider"],
+            "gemini_configured": gemini,
+            "gemini_name": GEMINI_MODEL if gemini else None,
+            "name": GEMINI_MODEL if gemini else (LLM_MODEL or OLLAMA_MODEL or None),
             "hosted_configured": hosted,
             "base_url": LLM_BASE_URL or None,
             "hosted_name": LLM_MODEL or None,
