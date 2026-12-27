@@ -149,6 +149,33 @@ def learning_status(project_id:str="default"):
     return {"module_weights":w,"cycles":cycles,"feedback_events":feedback,"recent_feedback":recent,
             "learning_boundary":"Learns bounded module-routing preferences from explicit human feedback. It does not rewrite source code, train a foundation model, or autonomously validate facts."}
 
+@router.get("/consciousness/indicators")
+def consciousness_indicators(project_id:str="default"):
+    """Report theory-inspired functional indicators without classifying subjective experience."""
+    with conn() as db:
+        counts={
+          "workspace_broadcasts":db.execute("SELECT COUNT(*) FROM workspace_broadcasts WHERE project_id=?",(project_id,)).fetchone()[0],
+          "recurrent_cycles":db.execute("SELECT COUNT(*) FROM agent_cycles WHERE project_id=?",(project_id,)).fetchone()[0],
+          "feedback_events":db.execute("SELECT COUNT(*) FROM agent_feedback WHERE project_id=?",(project_id,)).fetchone()[0],
+          "world_variables":db.execute("SELECT COUNT(*) FROM world_variables WHERE project_id=?",(project_id,)).fetchone()[0],
+          "world_observations":db.execute("SELECT COUNT(*) FROM world_observations WHERE project_id=?",(project_id,)).fetchone()[0],
+          "integration_snapshots":db.execute("SELECT COUNT(*) FROM integration_snapshots WHERE project_id=?",(project_id,)).fetchone()[0],
+          "self_monitor_snapshots":db.execute("SELECT COUNT(*) FROM process_snapshots WHERE project_id=?",(project_id,)).fetchone()[0],
+          "evaluated_predictions":db.execute("SELECT COUNT(*) FROM cognition_predictions WHERE project_id=? AND status='evaluated'",(project_id,)).fetchone()[0]
+        }
+    checks=[
+      {"indicator":"global information broadcast","supported":counts["workspace_broadcasts"]>0,"measurement":"Recorded workspace broadcasts"},
+      {"indicator":"recurrent processing","supported":counts["recurrent_cycles"]>1,"measurement":"More than one persisted cognitive cycle"},
+      {"indicator":"feedback adaptation","supported":counts["feedback_events"]>0,"measurement":"Explicit feedback has updated a routing policy"},
+      {"indicator":"world-model updating","supported":counts["world_observations"]>0,"measurement":"At least one recorded world observation"},
+      {"indicator":"system integration proxy","supported":counts["integration_snapshots"]>0,"measurement":"At least one declared module-graph measurement"},
+      {"indicator":"self-monitoring","supported":counts["self_monitor_snapshots"]>0,"measurement":"At least one process-state snapshot"},
+      {"indicator":"prediction evaluation","supported":counts["evaluated_predictions"]>0,"measurement":"At least one prediction compared with an observation"}
+    ]
+    return {"counts":counts,"indicators":checks,"supported_count":sum(x["supported"] for x in checks),
+      "total_indicators":len(checks),"result":"INCONCLUSIVE — functional indicators only",
+      "scientific_limit":"These engineering measurements are not validated consciousness tests, do not measure subjective experience, and cannot establish that NEXUS is conscious or unconscious. A negative result may reflect missing instrumentation; a positive result may reflect ordinary software behaviour."}
+
 @router.get("/learning/benchmark")
 def learning_benchmark(project_id:str="default"):
     """Fixed routing sanity check; measures only whether heuristic specialists match task categories."""
