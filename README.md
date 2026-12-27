@@ -1,5 +1,7 @@
 # NEXUS Omega
 
+**Try the no-key browser AI:** [Open NEXUS Omega AI](https://ggntanishgupta-ai.github.io/Nexus-Omega/). It runs a compact open model on compatible devices without an API key or NEXUS inference server. First use downloads model files; see [Browser AI notes](BROWSER_AI.md).
+
 **NEXUS Omega 0.8.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
 
 ## Experimental cognitive architecture (0.8.1)
