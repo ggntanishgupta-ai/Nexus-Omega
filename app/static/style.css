@@ -53,3 +53,4 @@ textarea,input,select{border-radius:10px}textarea:focus,input:focus{box-shadow:0
 #federatedResults .item:hover{border-color:#477184}
 #knowledgeDiscoveryStatus,#federatedStatus{overflow-wrap:anywhere}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.outcome-form{grid-template-columns:1fr}.outcome-form button{width:100%}}
+\n/* 0.8 recurrent agent */\n#agentCycleResult .item:first-child{border-left:2px solid var(--cyan)}\n#agentWeights>div{min-width:0}\n
