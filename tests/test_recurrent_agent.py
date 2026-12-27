@@ -26,3 +26,12 @@ def test_consciousness_indicator_report_never_claims_consciousness():
     assert r.status_code==200
     assert r.json()["result"].startswith("INCONCLUSIVE")
     assert "cannot establish" in r.json()["scientific_limit"]
+
+
+def test_task_affinity_allows_different_specialists_to_win():
+    memory = client.post("/api/agent/cycle", json={"task": "Remember and retrieve previous project history"})
+    planning = client.post("/api/agent/cycle", json={"task": "Create a detailed plan and sequence the next steps"})
+    assert memory.status_code == 200
+    assert planning.status_code == 200
+    assert memory.json()["workspace_winner"]["module"] == "memory"
+    assert planning.json()["workspace_winner"]["module"] == "planning"
