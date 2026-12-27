@@ -202,3 +202,8 @@ $("#agentBenchmark")?.addEventListener("click",async()=>{
  try{const r=await api("/api/agent/learning/benchmark");host.textContent="Adaptive routing accuracy: "+(100*r.adaptive_accuracy).toFixed(0)+"% · baseline: "+(100*r.baseline_accuracy).toFixed(0)+"% · "+r.sample_size+" synthetic cases. "+r.warning;}catch(e){host.textContent="Benchmark failed: "+e.message;}
 });
 document.querySelectorAll('.nav[data-view="self"]').forEach(b=>b.addEventListener("click",loadAgentLearning));
+
+$("#agentConsciousnessCheck")?.addEventListener("click",async()=>{
+ const host=$("#agentBenchmarkResult");host.textContent="Checking recorded cognitive indicators…";
+ try{const r=await api("/api/agent/consciousness/indicators");host.textContent=r.result+" · "+r.supported_count+"/"+r.total_indicators+" indicators currently instrumented. "+r.scientific_limit;}catch(e){host.textContent="Indicator check failed: "+e.message;}
+});
