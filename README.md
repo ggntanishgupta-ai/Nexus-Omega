@@ -13,7 +13,7 @@
 - **Active-inference-inspired world model:** persistent variables, confidence-weighted observation updates, and transparent epistemic/pragmatic/risk action ranking.
 - **Integration and self-monitoring:** module-graph connectivity metrics and timestamped process-state snapshots with uncertainty/error alerts. These are engineering proxies, not IIT Phi or proof of awareness.
 
-## Core architecture
+## Internal module boundaries\n\n- `app/main.py` owns FastAPI routes, request validation and application lifecycle.\n- `app/providers.py` owns server-side model-provider selection and chat transport for Gemini, OpenAI-compatible endpoints and Ollama. Provider summaries never expose credentials.\n- `app/recurrent_agent.py` owns the recurrent specialist cycle and bounded feedback-based routing adaptation.\n- `training/` contains reproducible offline fitting tools for the routing policy; it does not fine-tune foundation-model weights.\n\n## Core architecture
 
 5. **Experimental cognitive architecture** — an inspectable global-workspace competition/broadcast mechanism, persistent goals, prediction/outcome tracking, provisional beliefs and a metacognitive dashboard. These mechanisms are inspired by cognitive science and are not evidence of subjective consciousness.
 6. **Federated open research** — searches Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv in parallel, deduplicates records and reports provider availability. This is broad open scholarly coverage, not every publisher or subscription database.
