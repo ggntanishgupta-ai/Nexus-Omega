@@ -1,36 +1,56 @@
 # NEXUS Omega
 
-An experimental, locally hosted research and knowledge-workbench prototype focused on three pillars:
+**NEXUS Omega 0.4.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
 
-1. **Functional self-model and introspection** — track measurable system state, capabilities, limitations, activity, and experiment outcomes. This is not evidence of subjective consciousness.
-2. **Continuity** — persistent SQLite memory, activity history, and workspace checkpoints. Continuous uptime depends on the host machine and is not guaranteed.
-3. **Cross-domain knowledge connections** — source-backed concepts and relationships with provenance and confidence metadata.
+## Core architecture
 
-## Prototype features
+1. **Functional self-model** — records capabilities, limitations, current focus and measured activity. This is an inspectable software model; it is not evidence of subjective consciousness.
+2. **Consciousness research engine** — records introspection snapshots from observable database state and lets researchers define falsifiable experiments. It does not measure qualia, feelings or subjective awareness.
+2. **Continuity** — SQLite persists conversations, project memories, research runs, concepts, relationships and audit events. Manual checkpoints capture current run state. If the process stops during a synchronous retrieval request, the run is marked `interrupted` at the next startup rather than falsely shown as active.
+3. **Connected knowledge** — concepts can be linked with typed relationships, confidence and evidence notes. The graph is explicit and user-curated; it does not pretend that every association is scientifically validated.
+4. **Research loop** — searches Crossref, OpenAlex and arXiv. Follow-up queries are generated transparently from recurring terms in retrieved paper titles. Each cycle and query is recorded. If a local Ollama model is configured, it can add a synthesis grounded in the returned records.
 
-- Chat interface with optional local Ollama model integration.
-- Research metadata discovery using Crossref, OpenAlex, and arXiv.
-- Research reports, concept graph, project memory, and experiment tracking.
-- Self-monitoring snapshots, checkpoints, and workspace JSON export.
-- Responsive browser interface for desktop and mobile.
+## Features
 
-## Requirements
-
-- Python 3.10+
-- Dependencies in `requirements.txt`
-- Optional: Ollama and a locally installed model for LLM-powered chat and synthesis.
+- Responsive single-page interface for mobile and desktop browsers
+- Chat history stored in SQLite
+- Optional local Ollama chat; project memories and recent source records are included as context
+- Public scholarly metadata retrieval without a paid API key
+- Bounded, iterative retrieval (1–5 cycles) with a visible search trail
+- Deduplicated source cards and Markdown research export
+- Visual concept graph with labelled relationships, confidence and evidence notes
+- Export the complete local workspace as a portable JSON backup
+- Persistent project notes that are supplied as context to configured local-model chat
+- Self-model dashboard, measured reflection, audit events and manual checkpoints
+- Consciousness research engine: timestamped introspection snapshots of measurable software state
+- Experiment registry for testable cognitive-architecture hypotheses, methods, results and interpretations
+- Separate experiment lifecycle states: planned, running, completed, inconclusive and abandoned
+- Basic API and research-helper tests
 
 ## Run locally
 
+Requirements: Python 3.11+
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`.
+Open http://127.0.0.1:8000. The SQLite database is created in `data/nexus.db` by default. Set `NEXUS_DB` to choose another path.
+
+## Enable AI chat and synthesis (optional)
+
+The project does **not** bundle a language model or use a paid API. To enable actual model responses, install and run [Ollama](https://ollama.com/) on a compatible computer and pull a model suitable for its hardware. Then set:
+
+```bash
+OLLAMA_MODEL=gemma3:4b
+OLLAMA_BASE_URL=http://localhost:11434
+```
+
+Restart the server after setting the environment variables. If no model is configured, chat saves messages and explains that model inference is unavailable; research, memory, concept graph and checkpoints still work. The local model's quality and speed depend on the selected model and hardware.
 
 ## Tests
 
@@ -38,8 +58,19 @@ Open `http://127.0.0.1:8000`.
 pytest -q
 ```
 
-## Important limitations
+The tests cover health, bootstrap data, query expansion, evidence-labelled concept links, research-cycle bounds, portable backup export, introspection records and experiment lifecycle updates. They are not a full security, load or provider-integration certification.
 
-This project implements software introspection and research workflows, not consciousness. Research discovery is bounded and evidence quality must be checked. It does not autonomously establish scientific novelty, train a frontier model, or guarantee 24/7 execution. Keep it local unless you add authentication, HTTPS, and deployment hardening.
+## Important boundaries
 
-See [CHANGELOG.md](CHANGELOG.md) for version history.
+- This is a research-agent prototype, not AGI or a conscious system.
+- Retrieval cycles are bounded HTTP searches, not independent scientific reasoning or proof of discovery.
+- Abstract-based synthesis is not a systematic review. Always inspect original papers, methods, data and limitations.
+- It does not train a frontier model, guarantee 24/7 uptime, or verify that an idea is novel to humanity.
+- Research requests run synchronously in the web process; this release does not include a durable background worker or automatic job resumption. A workspace backup can be downloaded from Activity & Checkpoints.
+- No authentication or production internet-exposure hardening is included. Keep it on localhost or behind properly configured authentication and HTTPS; do not expose this server publicly as-is.
+- No model weights or Android APK are included. This ZIP is source code. An Android phone alone may not comfortably run the backend and a local model.
+- Keep high-risk biomedical or chemical topics to safe literature review and computational analysis, with qualified oversight for any real-world work.
+
+## License
+
+MIT. See `LICENSE`.
