@@ -2,7 +2,7 @@ from __future__ import annotations
 """Recurrent cognitive loop and bounded, feedback-driven policy adaptation.
 This is an inspectable agent scaffold, not a conscious system or a trained foundation model.
 """
-import json, os, sqlite3, uuid
+import json, os, re, sqlite3, uuid
 import httpx
 from datetime import datetime, timezone
 from pathlib import Path
@@ -102,8 +102,22 @@ async def run_cycle(b:CycleIn):
     if model_outputs:
         for p in proposals:p["content"]=model_outputs[p["module"]][:1800]
     learned=weights_for(b.project_id)
+    # Task affinity gives every specialist a fair chance to win on relevant tasks;
+    # without this, the same high-baseline module would monopolise all feedback.
+    affinity_terms={
+      "reasoning":("reason","prove","derive","logic","compare","hypothesis","calculate","analy"),
+      "memory":("remember","recall","previous","history","retrieve","stored","past","context"),
+      "world_model":("observe","observation","predict","forecast","state","sensor","environment","change"),
+      "planning":("plan","steps","sequence","strategy","schedule","roadmap","priorit","next action"),
+      "metacognition":("uncertainty","confidence","audit","evaluate","reflect","bias","limitation","verify")
+    }
+    task_lower=b.task.lower()
     for p in proposals:
         base=.30*p["salience"]+.25*p["relevance"]+.25*p["uncertainty"]+.20*p["confidence"]
+        matched=[term for term in affinity_terms[p["module"]] if term in task_lower]
+        affinity=min(1.0,len(matched)/2.0)
+        p["task_affinity"]=round(affinity,3)
+        base += .30*affinity
         p["base_score"]=round(base,5)
         p["learned_weight"]=learned[p["module"]]["weight"]
         p["score"]=round(base*p["learned_weight"],5)
