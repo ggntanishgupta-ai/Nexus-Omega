@@ -39,7 +39,7 @@ async def chat_completion(messages: list[dict]) -> str | None:
     try:
         async with httpx.AsyncClient(timeout=90) as client:
             if gemini_key:
-                system_text = "\\n\\n".join(
+                system_text = "\n\n".join(
                     str(item.get("content", "")) for item in messages
                     if item.get("role") == "system"
                 )
@@ -68,7 +68,7 @@ async def chat_completion(messages: list[dict]) -> str | None:
                 response.raise_for_status()
                 data = response.json()
                 parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-                answer = "\\n".join(
+                answer = "\n".join(
                     part.get("text", "") for part in parts if part.get("text")
                 )
                 if not answer:
