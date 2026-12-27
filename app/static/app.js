@@ -114,3 +114,5 @@ $("#lockWorkspace")?.addEventListener("click",()=>{sessionStorage.removeItem("ne
 $("#downloadBackup")?.addEventListener("click",async()=>{try{const r=await fetch("/api/backup",{headers:{"X-Nexus-Key":nexusKey}});if(!r.ok)throw new Error("Backup failed");const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nexus-omega-backup.json";a.click();URL.revokeObjectURL(a.href);}catch(e){alert(e.message);}});
 if(nexusKey){unlockWorkspace(nexusKey).catch(()=>{sessionStorage.removeItem("nexus_access_key");nexusKey="";$("#loginOverlay").hidden=false;});}
 else if($("#loginOverlay"))$("#loginOverlay").hidden=false;
+
+$("#runs")?.addEventListener("click",async e=>{const id=e.target.dataset.export;if(!id)return;try{const r=await fetch("/api/export/"+encodeURIComponent(id),{headers:{"X-Nexus-Key":nexusKey}});if(!r.ok)throw new Error("Report download failed");const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nexus-research-report.md";a.click();URL.revokeObjectURL(a.href);}catch(err){alert(err.message);}});
