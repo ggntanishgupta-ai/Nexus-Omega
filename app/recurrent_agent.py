@@ -3,7 +3,7 @@ from __future__ import annotations
 This is an inspectable agent scaffold, not a conscious system or a trained foundation model.
 """
 import json, os, sqlite3, uuid
-import httpx\nimport httpx
+import httpx
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
