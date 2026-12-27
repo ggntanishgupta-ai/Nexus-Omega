@@ -28,11 +28,12 @@ ACCESS_KEY = os.getenv("NEXUS_ACCESS_KEY", "")
 @app.middleware("http")
 async def protect_api(request: Request, call_next):
     if request.url.path.startswith("/api/") and request.url.path != "/api/health":
-        if not ACCESS_KEY:
+        if not ACCESS_KEY and os.getenv("RENDER"):
             return JSONResponse({"detail":"Server owner must set NEXUS_ACCESS_KEY before using the API."}, status_code=503)
-        supplied = request.headers.get("x-nexus-key", "")
-        if not hmac.compare_digest(supplied, ACCESS_KEY):
-            return JSONResponse({"detail":"Workspace locked. Enter the access key to continue."}, status_code=401)
+        if ACCESS_KEY:
+            supplied = request.headers.get("x-nexus-key", "")
+            if not hmac.compare_digest(supplied, ACCESS_KEY):
+                return JSONResponse({"detail":"Workspace locked. Enter the access key to continue."}, status_code=401)
     return await call_next(request)
 
 def now():
