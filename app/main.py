@@ -18,6 +18,8 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "")
 LLM_BASE_URL = os.getenv("NEXUS_LLM_BASE_URL", "").rstrip("/")
 LLM_API_KEY = os.getenv("NEXUS_LLM_API_KEY", "")
 LLM_MODEL = os.getenv("NEXUS_LLM_MODEL", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 app = FastAPI(title="NEXUS Omega", version="0.8.1",
               description="Local-first research workspace with self-model, continuity and connected knowledge.")
@@ -187,9 +189,44 @@ def audit(project_id, event, detail=None):
         c.execute("INSERT INTO audit VALUES(?,?,?,?,?)",
                   (str(uuid.uuid4()), project_id, event, json.dumps(detail or {}), now()))
 
+def active_model():
+    if GEMINI_API_KEY:
+        return {"provider": "Google Gemini API", "model": GEMINI_MODEL, "configured": True}
+    if LLM_BASE_URL and LLM_MODEL:
+        return {"provider": "OpenAI-compatible endpoint", "model": LLM_MODEL, "configured": True}
+    if OLLAMA_MODEL:
+        return {"provider": "Ollama", "model": OLLAMA_MODEL, "configured": True}
+    return {"provider": "none", "model": None, "configured": False}
+
 async def ollama_chat(messages):
     try:
         async with httpx.AsyncClient(timeout=90) as client:
+            if GEMINI_API_KEY:
+                system_text = "\\n\\n".join(x["content"] for x in messages if x.get("role") == "system")
+                contents = []
+                for item in messages:
+                    role = item.get("role")
+                    if role == "system":
+                        continue
+                    contents.append({
+                        "role": "model" if role == "assistant" else "user",
+                        "parts": [{"text": str(item.get("content", ""))}]
+                    })
+                payload = {"contents": contents,
+                           "generationConfig": {"temperature": 0.35, "maxOutputTokens": 2048}}
+                if system_text:
+                    payload["systemInstruction"] = {"parts": [{"text": system_text}]}
+                response = await client.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+                    headers={"x-goog-api-key": GEMINI_API_KEY},
+                    json=payload)
+                response.raise_for_status()
+                data = response.json()
+                parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                answer = "\\n".join(part.get("text", "") for part in parts if part.get("text"))
+                if not answer:
+                    raise RuntimeError("Gemini returned no text; check model access or safety filters.")
+                return answer
             if LLM_BASE_URL and LLM_MODEL:
                 headers = {"Authorization": f"Bearer {LLM_API_KEY}"} if LLM_API_KEY else {}
                 r = await client.post(f"{LLM_BASE_URL}/chat/completions", headers=headers,
@@ -202,8 +239,15 @@ async def ollama_chat(messages):
                 r.raise_for_status()
                 return r.json().get("message",{}).get("content")
             return None
+    except httpx.HTTPStatusError as e:
+        code = e.response.status_code
+        if code in (401, 403):
+            return f"AI provider authentication or access failed (HTTP {code}). Check the configured secret and model access."
+        if code == 429:
+            return "AI provider rate limit reached (HTTP 429). Wait for the provider quota to reset."
+        return f"AI provider request failed (HTTP {code}). Check provider status and configuration."
     except Exception as e:
-        return f"Configured model unavailable ({type(e).__name__}). Research and memory features remain available."
+        return f"AI provider connection failed ({type(e).__name__}). Check network access and provider configuration."
 
 @app.get("/", response_class=HTMLResponse)
 def home():
@@ -214,7 +258,7 @@ def health():
     with conn() as c:
         projects = c.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
     return {"ok": True, "version": app.version, "database": "connected", "projects": projects,
-            "ollama_configured": bool(OLLAMA_MODEL), "hosted_model_configured": bool(LLM_BASE_URL and LLM_MODEL), "model": (LLM_MODEL or OLLAMA_MODEL) or None}
+            "ollama_configured": bool(OLLAMA_MODEL), "hosted_model_configured": bool(LLM_BASE_URL and LLM_MODEL), "gemini_configured": bool(GEMINI_API_KEY), "provider": active_model()["provider"], "model": active_model()["model"], "ai_connected": active_model()["configured"]}
 
 @app.get("/api/bootstrap")
 def bootstrap():
