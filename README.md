@@ -76,3 +76,13 @@ The tests cover health, bootstrap data, query expansion, evidence-labelled conce
 ## License
 
 MIT. See `LICENSE`.
+
+
+## Deploy a hosted preview (Render free tier)
+
+1. Open the repository's Render Blueprint deployment page and connect this GitHub repository.
+2. Render reads `render.yaml`, creates a free Python web service and generates a private `NEXUS_ACCESS_KEY`.
+3. After the first deploy, open the service's Environment page, copy the generated `NEXUS_ACCESS_KEY`, then open the service URL and enter it at the NEXUS unlock screen.
+4. Optional hosted AI: configure an OpenAI-compatible provider's base URL, model name and API key as `NEXUS_LLM_BASE_URL`, `NEXUS_LLM_MODEL` and `NEXUS_LLM_API_KEY`. Never put a provider key in GitHub source code. Without these settings, scholarly search and workspace features work, but model chat remains unavailable unless local Ollama is reachable.
+
+**Free-tier limitations:** Render free services sleep after 15 minutes without traffic and use an ephemeral filesystem. The SQLite workspace can be erased on sleep/restart/redeploy. Export a workspace backup regularly; this is a preview deployment, not reliable long-term continuity or production hosting. A configured language-model API may have separate limits or charges; choose a genuinely free plan and check its terms before adding a key. The app is not a conscious system; its self-model is measurable software introspection.
