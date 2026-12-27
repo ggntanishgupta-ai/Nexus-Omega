@@ -1,6 +1,8 @@
 const $ = s => document.querySelector(s);
 let state = null;
 let nexusKey = sessionStorage.getItem("nexus_access_key") || "";
+async function refreshModelStatus(){try{const r=await fetch("/api/health",{cache:"no-store"});const d=await r.json();const p=$("#modelPill");if(p){p.textContent=d.ai_connected?"AI CONNECTED · "+d.provider.toUpperCase():"NO AI PROVIDER CONNECTED";p.title=d.ai_connected?"Connected model: "+d.model:"Configure a provider secret on the backend host.";}}catch(_){const p=$("#modelPill");if(p)p.textContent="BACKEND STATUS UNKNOWN";}}
+refreshModelStatus();setInterval(refreshModelStatus,30000);
 const api = async (url, opts={}) => {
   const headers = {...(opts.headers||{}), "X-Nexus-Key":nexusKey};
   if (!(opts.body instanceof FormData) && !headers["Content-Type"]) headers["Content-Type"]="application/json";
