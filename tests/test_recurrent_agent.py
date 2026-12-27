@@ -20,3 +20,9 @@ def test_benchmark_is_explicitly_limited():
     assert r.status_code==200
     assert r.json()["sample_size"]==5
     assert "not" in r.json()["warning"].lower()
+
+def test_consciousness_indicator_report_never_claims_consciousness():
+    r=client.get("/api/agent/consciousness/indicators")
+    assert r.status_code==200
+    assert r.json()["result"].startswith("INCONCLUSIVE")
+    assert "cannot establish" in r.json()["scientific_limit"]
