@@ -481,11 +481,24 @@ def suggest_connections():
 
 @app.post("/api/memory")
 def add_memory(body:MemoryIn):
-    mid=str(uuid.uuid4())
-    with conn() as c:
-        c.execute("INSERT INTO memories VALUES(?,?,?,?,?)",(mid,body.project_id,body.kind,body.content,now()))
-    audit(body.project_id,"memory_saved",{"kind":body.kind})
-    return {"id":mid,"saved":True}
+    from app.memory_store import save_memory
+    record = save_memory(body.project_id, body.kind, body.content, DB_PATH)
+    audit(body.project_id, "memory_saved", {"kind": body.kind})
+    return {"id": record["id"], "saved": True}
+
+@app.get("/api/memory")
+def list_memories(project_id: str = "default", limit: int = 100):
+    from app.memory_store import list_memories as read_memories
+    return {"memories": read_memories(project_id, DB_PATH, limit)}
+
+@app.delete("/api/memory/{memory_id}")
+def remove_memory(memory_id: str, project_id: str = "default"):
+    from app.memory_store import delete_memory
+    deleted = delete_memory(memory_id, project_id, DB_PATH)
+    if not deleted:
+        raise HTTPException(404, "Memory not found")
+    audit(project_id, "memory_deleted", {"memory_id": memory_id})
+    return {"deleted": True}
 
 @app.get("/api/export/{run_id}")
 def export_run(run_id:str):
