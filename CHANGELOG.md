@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+- Added an experimental global-workspace competition and broadcast mechanism with transparent scoring.
+- Added persistent goals, predictions, outcome tracking, prediction-error signals and provisional evidence-linked beliefs.
+- Added federated open scholarly search across Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv.
+- Added document-term extraction and TF-IDF concept similarity suggestions with human approval.
+- Added a responsive cognitive architecture lab and federated research interface.
+- Explicitly documents that functional cognitive mechanisms do not establish subjective consciousness.
+
 ## 0.4.0
 - Added a consciousness research engine with timestamped introspection snapshots grounded in measurable application state.
 - Added a persistent experiment registry with hypotheses, methods, expected observations, results, interpretations and explicit lifecycle states.
