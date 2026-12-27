@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from app.providers import provider_config as active_model, chat_completion as ollama_chat
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -188,66 +189,6 @@ def audit(project_id, event, detail=None):
     with conn() as c:
         c.execute("INSERT INTO audit VALUES(?,?,?,?,?)",
                   (str(uuid.uuid4()), project_id, event, json.dumps(detail or {}), now()))
-
-def active_model():
-    if GEMINI_API_KEY:
-        return {"provider": "Google Gemini API", "model": GEMINI_MODEL, "configured": True}
-    if LLM_BASE_URL and LLM_MODEL:
-        return {"provider": "OpenAI-compatible endpoint", "model": LLM_MODEL, "configured": True}
-    if OLLAMA_MODEL:
-        return {"provider": "Ollama", "model": OLLAMA_MODEL, "configured": True}
-    return {"provider": "none", "model": None, "configured": False}
-
-async def ollama_chat(messages):
-    try:
-        async with httpx.AsyncClient(timeout=90) as client:
-            if GEMINI_API_KEY:
-                system_text = "\n\n".join(x["content"] for x in messages if x.get("role") == "system")
-                contents = []
-                for item in messages:
-                    role = item.get("role")
-                    if role == "system":
-                        continue
-                    contents.append({
-                        "role": "model" if role == "assistant" else "user",
-                        "parts": [{"text": str(item.get("content", ""))}]
-                    })
-                payload = {"contents": contents,
-                           "generationConfig": {"temperature": 0.35, "maxOutputTokens": 2048}}
-                if system_text:
-                    payload["systemInstruction"] = {"parts": [{"text": system_text}]}
-                response = await client.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-                    headers={"x-goog-api-key": GEMINI_API_KEY},
-                    json=payload)
-                response.raise_for_status()
-                data = response.json()
-                parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-                answer = "\n".join(part.get("text", "") for part in parts if part.get("text"))
-                if not answer:
-                    raise RuntimeError("Gemini returned no text; check model access or safety filters.")
-                return answer
-            if LLM_BASE_URL and LLM_MODEL:
-                headers = {"Authorization": f"Bearer {LLM_API_KEY}"} if LLM_API_KEY else {}
-                r = await client.post(f"{LLM_BASE_URL}/chat/completions", headers=headers,
-                    json={"model":LLM_MODEL,"messages":messages,"stream":False})
-                r.raise_for_status()
-                return r.json()["choices"][0]["message"]["content"]
-            if OLLAMA_MODEL:
-                r = await client.post(f"{OLLAMA_BASE}/api/chat",
-                    json={"model":OLLAMA_MODEL,"stream":False,"messages":messages})
-                r.raise_for_status()
-                return r.json().get("message",{}).get("content")
-            return None
-    except httpx.HTTPStatusError as e:
-        code = e.response.status_code
-        if code in (401, 403):
-            return f"AI provider authentication or access failed (HTTP {code}). Check the configured secret and model access."
-        if code == 429:
-            return "AI provider rate limit reached (HTTP 429). Wait for the provider quota to reset."
-        return f"AI provider request failed (HTTP {code}). Check provider status and configuration."
-    except Exception as e:
-        return f"AI provider connection failed ({type(e).__name__}). Check network access and provider configuration."
 
 @app.get("/", response_class=HTMLResponse)
 def home():
