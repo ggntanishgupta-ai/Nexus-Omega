@@ -2,7 +2,20 @@
 
 **NEXUS Omega 0.8.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
 
-## Experimental cognitive architecture (0.7.0)\n\n- **Global workspace:** the existing specialist-candidate competition and persistent broadcast history remain available.\n- **Active-inference-inspired world model:** persistent variables, confidence-weighted observation updates, and transparent epistemic/pragmatic/risk action ranking.\n- **Integration and self-monitoring:** module-graph connectivity metrics and timestamped process-state snapshots with uncertainty/error alerts. These are engineering proxies, not IIT Phi or proof of awareness.\n\n## Core architecture\n\n5. **Experimental cognitive architecture** — an inspectable global-workspace competition/broadcast mechanism, persistent goals, prediction/outcome tracking, provisional beliefs and a metacognitive dashboard. These mechanisms are inspired by cognitive science and are not evidence of subjective consciousness.
+## Experimental cognitive architecture (0.8.1)
+
+- **Recurrent agent loop:** five specialist processes submit proposals to a shared workspace; the selected episode is persisted for later feedback.
+- **Model-backed specialists:** when Ollama or an OpenAI-compatible model is configured, the model generates specialist proposals; otherwise a clearly labelled rule-based fallback is used.
+- **Bounded self-improvement:** explicit human feedback adjusts transparent module-routing weights within fixed limits. It does not rewrite code or fine-tune model weights.
+- **Evaluation:** a small synthetic routing benchmark checks the specialist selector, not general intelligence or consciousness.
+
+- **Global workspace:** the existing specialist-candidate competition and persistent broadcast history remain available.
+- **Active-inference-inspired world model:** persistent variables, confidence-weighted observation updates, and transparent epistemic/pragmatic/risk action ranking.
+- **Integration and self-monitoring:** module-graph connectivity metrics and timestamped process-state snapshots with uncertainty/error alerts. These are engineering proxies, not IIT Phi or proof of awareness.
+
+## Core architecture
+
+5. **Experimental cognitive architecture** — an inspectable global-workspace competition/broadcast mechanism, persistent goals, prediction/outcome tracking, provisional beliefs and a metacognitive dashboard. These mechanisms are inspired by cognitive science and are not evidence of subjective consciousness.
 6. **Federated open research** — searches Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv in parallel, deduplicates records and reports provider availability. This is broad open scholarly coverage, not every publisher or subscription database.
 7. **Knowledge discovery** — extracts candidate terms from uploaded documents with corpus TF-IDF and proposes statistically similar cross-domain concept links. It is an explainable lexical baseline, not semantic understanding; people review links before saving them.
 
@@ -20,7 +33,16 @@
 - Upload and persist TXT, Markdown, CSV and JSON research notes (1 MB per file); uploaded text is included in configured local-model chat context
 - Explainable cross-domain connection suggestions; uploaded-document terms are extracted and compared with corpus TF-IDF, with human review required
 - Federated search across five open scholarly indexes: Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv
-- Experimental global workspace with transparent candidate scoring and broadcast history\n- Persistent world-state variables with reliability-weighted observation updates\n- Expected-free-energy-inspired action ranking balancing information value, usefulness and risk\n- Integration graph metrics and structured process self-monitoring snapshots\n- Recurrent five-specialist cognitive cycle with persistent episode history\n- Human-feedback-driven routing adaptation with bounded, inspectable weights\n- Synthetic routing benchmark and learning-status dashboard
+- Experimental global workspace with transparent candidate scoring and broadcast history
+- Persistent world-state variables with reliability-weighted observation updates
+- Expected-free-energy-inspired action ranking balancing information value, usefulness and risk
+- Integration graph metrics and structured process self-monitoring snapshots
+- Recurrent five-specialist cognitive loop with persistent episodes
+- Optional model-generated specialist reasoning through configured Ollama or OpenAI-compatible providers
+- Feedback-driven bounded module-routing adaptation and synthetic routing checks
+- Recurrent five-specialist cognitive cycle with persistent episode history
+- Human-feedback-driven routing adaptation with bounded, inspectable weights
+- Synthetic routing benchmark and learning-status dashboard
 - Persistent research goals, prediction/outcome tracking, prediction-error signals and provisional evidence-linked beliefs
 - Chat history stored in SQLite
 - Optional local Ollama chat; project memories and recent source records are included as context
