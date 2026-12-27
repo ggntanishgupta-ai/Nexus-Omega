@@ -1,6 +1,6 @@
 # NEXUS Omega
 
-**NEXUS Omega 0.7.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
+**NEXUS Omega 0.8.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
 
 ## Experimental cognitive architecture (0.7.0)\n\n- **Global workspace:** the existing specialist-candidate competition and persistent broadcast history remain available.\n- **Active-inference-inspired world model:** persistent variables, confidence-weighted observation updates, and transparent epistemic/pragmatic/risk action ranking.\n- **Integration and self-monitoring:** module-graph connectivity metrics and timestamped process-state snapshots with uncertainty/error alerts. These are engineering proxies, not IIT Phi or proof of awareness.\n\n## Core architecture\n\n5. **Experimental cognitive architecture** — an inspectable global-workspace competition/broadcast mechanism, persistent goals, prediction/outcome tracking, provisional beliefs and a metacognitive dashboard. These mechanisms are inspired by cognitive science and are not evidence of subjective consciousness.
 6. **Federated open research** — searches Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv in parallel, deduplicates records and reports provider availability. This is broad open scholarly coverage, not every publisher or subscription database.
@@ -20,7 +20,7 @@
 - Upload and persist TXT, Markdown, CSV and JSON research notes (1 MB per file); uploaded text is included in configured local-model chat context
 - Explainable cross-domain connection suggestions; uploaded-document terms are extracted and compared with corpus TF-IDF, with human review required
 - Federated search across five open scholarly indexes: Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv
-- Experimental global workspace with transparent candidate scoring and broadcast history\n- Persistent world-state variables with reliability-weighted observation updates\n- Expected-free-energy-inspired action ranking balancing information value, usefulness and risk\n- Integration graph metrics and structured process self-monitoring snapshots
+- Experimental global workspace with transparent candidate scoring and broadcast history\n- Persistent world-state variables with reliability-weighted observation updates\n- Expected-free-energy-inspired action ranking balancing information value, usefulness and risk\n- Integration graph metrics and structured process self-monitoring snapshots\n- Recurrent five-specialist cognitive cycle with persistent episode history\n- Human-feedback-driven routing adaptation with bounded, inspectable weights\n- Synthetic routing benchmark and learning-status dashboard
 - Persistent research goals, prediction/outcome tracking, prediction-error signals and provisional evidence-linked beliefs
 - Chat history stored in SQLite
 - Optional local Ollama chat; project memories and recent source records are included as context
@@ -74,7 +74,7 @@ The tests cover health, bootstrap data, query expansion, evidence-labelled conce
 - This is a research-agent prototype, not AGI or a verified conscious system. It implements functional mechanisms inspired by Global Workspace Theory, active inference and metacognition; no implementation or benchmark here establishes subjective experience.
 - Retrieval cycles are bounded HTTP searches, not independent scientific reasoning or proof of discovery.
 - Abstract-based synthesis is not a systematic review. Always inspect original papers, methods, data and limitations.
-- It does not train a frontier model, guarantee 24/7 uptime, or verify that an idea is novel to humanity.
+- It does not fine-tune or train a foundation model, guarantee 24/7 uptime, or verify that an idea is novel to humanity.
 - Research requests run synchronously in the web process; this release does not include a durable background worker or automatic job resumption. A workspace backup can be downloaded from Activity & Checkpoints.
 - Authentication is optional for local development and must be configured appropriately before public exposure. Do not expose an unprotected development server to the public internet.
 - No model weights or Android APK are included. This ZIP is source code. An Android phone alone may not comfortably run the backend and a local model.
