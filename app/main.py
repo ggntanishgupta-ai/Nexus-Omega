@@ -616,3 +616,8 @@ def conversation(conversation_id:str):
     with conn() as c:
         rows=[dict(x) for x in c.execute("SELECT * FROM messages WHERE conversation_id=? ORDER BY created_at",(conversation_id,))]
     return rows
+
+
+# Experimental functional cognitive architecture and federated open research.
+from .cognition import router as cognition_router
+app.include_router(cognition_router)
