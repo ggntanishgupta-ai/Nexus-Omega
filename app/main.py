@@ -19,7 +19,7 @@ LLM_BASE_URL = os.getenv("NEXUS_LLM_BASE_URL", "").rstrip("/")
 LLM_API_KEY = os.getenv("NEXUS_LLM_API_KEY", "")
 LLM_MODEL = os.getenv("NEXUS_LLM_MODEL", "")
 
-app = FastAPI(title="NEXUS Omega", version="0.7.0",
+app = FastAPI(title="NEXUS Omega", version="0.8.0",
               description="Local-first research workspace with self-model, continuity and connected knowledge.")
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
 
@@ -516,7 +516,7 @@ def backup():
     """Export a portable JSON snapshot of the local workspace; secrets are not stored here."""
     tables = ("projects", "conversations", "messages", "research_runs", "sources",
               "concepts", "edges", "memories", "audit", "self_model",
-              "self_observations", "consciousness_experiments", "documents")
+              "self_observations", "consciousness_experiments", "documents", "agent_cycles", "agent_module_weights", "agent_feedback", "world_variables", "world_observations", "inference_actions", "integration_snapshots", "process_snapshots")
     snapshot = {"format": "nexus-omega-backup", "version": app.version, "created_at": now(), "tables": {}}
     with conn() as c:
         for table in tables:
@@ -624,3 +624,4 @@ app.include_router(cognition_router)
 
 from .advanced_cognition import router as advanced_cognition_router
 app.include_router(advanced_cognition_router)
+\n\nfrom .recurrent_agent import router as recurrent_agent_router\napp.include_router(recurrent_agent_router)\n
