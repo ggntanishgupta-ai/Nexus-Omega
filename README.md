@@ -1,6 +1,12 @@
 # NEXUS Omega
 
-**NEXUS Omega 0.5.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
+**NEXUS Omega 0.6.0** is an open-source, local-first research workspace. It combines scholarly metadata retrieval, optional local-model chat, project memory, an evidence-labelled concept graph, and a transparent functional self-model.
+
+## Core architecture
+
+5. **Experimental cognitive architecture** — an inspectable global-workspace competition/broadcast mechanism, persistent goals, prediction/outcome tracking, provisional beliefs and a metacognitive dashboard. These mechanisms are inspired by cognitive science and are not evidence of subjective consciousness.
+6. **Federated open research** — searches Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv in parallel, deduplicates records and reports provider availability. This is broad open scholarly coverage, not every publisher or subscription database.
+7. **Knowledge discovery** — extracts candidate terms from uploaded documents with corpus TF-IDF and proposes statistically similar cross-domain concept links. It is an explainable lexical baseline, not semantic understanding; people review links before saving them.
 
 ## Core architecture
 
@@ -14,7 +20,10 @@
 
 - Refreshed responsive research workspace UI for mobile and desktop browsers
 - Upload and persist TXT, Markdown, CSV and JSON research notes (1 MB per file); uploaded text is included in configured local-model chat context
-- Explainable cross-domain connection suggestions based on shared vocabulary; suggestions require human review
+- Explainable cross-domain connection suggestions; uploaded-document terms are extracted and compared with corpus TF-IDF, with human review required
+- Federated search across five open scholarly indexes: Crossref, OpenAlex, Semantic Scholar, Europe PMC and arXiv
+- Experimental global workspace with transparent candidate scoring and broadcast history
+- Persistent research goals, prediction/outcome tracking, prediction-error signals and provisional evidence-linked beliefs
 - Chat history stored in SQLite
 - Optional local Ollama chat; project memories and recent source records are included as context
 - Public scholarly metadata retrieval without a paid API key
@@ -64,12 +73,12 @@ The tests cover health, bootstrap data, query expansion, evidence-labelled conce
 
 ## Important boundaries
 
-- This is a research-agent prototype, not AGI or a conscious system.
+- This is a research-agent prototype, not AGI or a verified conscious system. It implements functional mechanisms inspired by Global Workspace Theory, active inference and metacognition; no implementation or benchmark here establishes subjective experience.
 - Retrieval cycles are bounded HTTP searches, not independent scientific reasoning or proof of discovery.
 - Abstract-based synthesis is not a systematic review. Always inspect original papers, methods, data and limitations.
 - It does not train a frontier model, guarantee 24/7 uptime, or verify that an idea is novel to humanity.
 - Research requests run synchronously in the web process; this release does not include a durable background worker or automatic job resumption. A workspace backup can be downloaded from Activity & Checkpoints.
-- No authentication or production internet-exposure hardening is included. Keep it on localhost or behind properly configured authentication and HTTPS; do not expose this server publicly as-is.
+- Authentication is optional for local development and must be configured appropriately before public exposure. Do not expose an unprotected development server to the public internet.
 - No model weights or Android APK are included. This ZIP is source code. An Android phone alone may not comfortably run the backend and a local model.
 - Keep high-risk biomedical or chemical topics to safe literature review and computational analysis, with qualified oversight for any real-world work.
 
@@ -78,7 +87,7 @@ The tests cover health, bootstrap data, query expansion, evidence-labelled conce
 MIT. See `LICENSE`.
 
 
-## Deploy a hosted preview (Render free tier)
+## Deployment note (Render optional)
 
 1. Open the repository's Render Blueprint deployment page and connect this GitHub repository.
 2. Render reads `render.yaml`, creates a free Python web service and generates a private `NEXUS_ACCESS_KEY`.
