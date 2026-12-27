@@ -74,8 +74,8 @@ def fit_biases(examples, epochs=400, learning_rate=0.04, l2=0.02):
             bias[m] += scale * grad[m]
             bias[m] = max(-0.4, min(0.4, bias[m]))
     weights = {m: round(math.exp(bias[m]), 5) for m in MODULES}
-    correct = sum(1 for target, other, _ in pairs
-                  if (0.0 + bias[target]) >= (0.0 + bias[other]))
+    correct = sum(1 for target, other, feature_diff in pairs
+                  if (feature_diff + bias[target] - bias[other]) >= 0.0)
     return weights, {"pairwise_training_accuracy": round(correct / len(pairs), 4),
                      "pair_count": len(pairs), "epochs": epochs,
                      "warning": "Training-set diagnostic only; not held-out accuracy."}
