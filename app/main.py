@@ -1,10 +1,10 @@
 from __future__ import annotations
-import os, json, sqlite3, uuid, asyncio, re
+import os, json, sqlite3, uuid, asyncio, re, hmac
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 import httpx
-from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -19,6 +19,18 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "")
 app = FastAPI(title="NEXUS Omega", version="0.5.0",
               description="Local-first research workspace with self-model, continuity and connected knowledge.")
 app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
+
+
+ACCESS_KEY = os.getenv("NEXUS_ACCESS_KEY", "")
+@app.middleware("http")
+async def protect_api(request: Request, call_next):
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        if not ACCESS_KEY:
+            return JSONResponse({"detail":"Server owner must set NEXUS_ACCESS_KEY before using the API."}, status_code=503)
+        supplied = request.headers.get("x-nexus-key", "")
+        if not hmac.compare_digest(supplied, ACCESS_KEY):
+            return JSONResponse({"detail":"Workspace locked. Enter the access key to continue."}, status_code=401)
+    return await call_next(request)
 
 def now():
     return datetime.now(timezone.utc).isoformat()
