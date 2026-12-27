@@ -40,3 +40,16 @@ textarea,input,select{border-radius:10px}textarea:focus,input:focus{box-shadow:0
 .login-overlay[hidden]{display:none}.login-card{width:min(420px,100%);padding:30px;border:1px solid #36536b;border-radius:18px;background:linear-gradient(145deg,#142236,#0c1422);display:grid;gap:14px;box-shadow:0 25px 80px #0008}
 .login-card h2{font-size:26px;margin:0}.login-card p,.login-card small{color:#9aacc1;font-size:12px}.login-card input{padding:14px;border:1px solid #354a60;background:#091321;color:#fff;border-radius:10px}.login-card label{font-size:9px;letter-spacing:.15em;color:#9bece5}
 #lockWorkspace{margin:8px 0 14px auto;display:block}
+
+
+/* 0.6 cognitive lab and federated discovery */
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#cognitionStats .stat{min-width:0}
+#cognitionStats .stat strong{font-size:22px}
+.outcome-form{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-top:12px}
+.outcome-form input{min-width:0}
+#cognitionBroadcasts .item{border-left:2px solid var(--cyan)}
+#federatedResults .item{transition:border-color .18s}
+#federatedResults .item:hover{border-color:#477184}
+#knowledgeDiscoveryStatus,#federatedStatus{overflow-wrap:anywhere}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.outcome-form{grid-template-columns:1fr}.outcome-form button{width:100%}}
