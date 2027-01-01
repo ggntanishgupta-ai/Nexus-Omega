@@ -35,3 +35,70 @@ def test_task_affinity_allows_different_specialists_to_win():
     assert planning.status_code == 200
     assert memory.json()["workspace_winner"]["module"] == "memory"
     assert planning.json()["workspace_winner"]["module"] == "planning"
+
+
+def test_specialist_generator_uses_shared_gemini_capable_adapter(monkeypatch):
+    import asyncio
+    import json
+    from app import providers
+    from app.recurrent_agent import MODULES, model_specialists
+
+    monkeypatch.setattr(
+        providers,
+        "provider_config",
+        lambda: {"configured": True, "provider": "Google Gemini API", "model": "gemini-test"},
+    )
+
+    async def fake_chat_completion(messages):
+        assert messages[0]["role"] == "system"
+        assert "exactly five objects" in messages[1]["content"]
+        return json.dumps([
+            {"module": module, "content": f"Draft from {module}"}
+            for module in MODULES
+        ])
+
+    monkeypatch.setattr(providers, "chat_completion", fake_chat_completion)
+    outputs, mode, note = asyncio.run(
+        model_specialists("Test a planning task", "context", "world state", ["goal"])
+    )
+    assert mode == "configured_language_model"
+    assert note == ""
+    assert set(outputs) == set(MODULES)
+
+
+def test_specialist_generator_falls_back_when_provider_unconfigured(monkeypatch):
+    import asyncio
+    from app import providers
+    from app.recurrent_agent import model_specialists
+
+    monkeypatch.setattr(providers, "provider_config", lambda: {"configured": False})
+
+    async def should_not_be_called(messages):
+        raise AssertionError("Provider should not be called when no model is configured")
+
+    monkeypatch.setattr(providers, "chat_completion", should_not_be_called)
+    outputs, mode, note = asyncio.run(
+        model_specialists("Test a planning task", "", "No world state", [])
+    )
+    assert outputs is None
+    assert mode == "rule_based_fallback"
+    assert "No language model configured" in note
+
+
+def test_specialist_generator_rejects_malformed_model_output(monkeypatch):
+    import asyncio
+    from app import providers
+    from app.recurrent_agent import model_specialists
+
+    monkeypatch.setattr(providers, "provider_config", lambda: {"configured": True})
+
+    async def malformed_chat_completion(messages):
+        return "This is not JSON"
+
+    monkeypatch.setattr(providers, "chat_completion", malformed_chat_completion)
+    outputs, mode, note = asyncio.run(
+        model_specialists("Test a planning task", "", "No world state", [])
+    )
+    assert outputs is None
+    assert mode == "rule_based_fallback"
+    assert note == "JSONDecodeError"
