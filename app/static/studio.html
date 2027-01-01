@@ -85,11 +85,11 @@ aside,.workspace{min-width:0}.card{border:1px solid var(--line);background:linea
   const sw=Math.round(d.w*scale),sh=Math.round(d.h*scale);
   shell.style.width=(d.w+18)+"px";shell.style.padding="9px";
   clip.style.width=d.w+"px";clip.style.height=d.h+"px";
-  frame.style.width=d.w+"px";frame.style.height=d.h+"px";frame.style.transform="scale("+scale+")";
+  frame.style.width=d.w+"px";frame.style.height=d.h+"px";frame.style.transform="none";
   shell.style.transform="scale("+scale+")";shell.style.transformOrigin="center center";
-  shell.style.margin=(sh*(1-scale)/2)+"px "+(sw*(1-scale)/2)+"px";
-  const holderW=d.w*scale+18*scale,holderH=(d.h+28)*scale;
-  shell.style.width=d.w+18+"px";shell.style.height=(d.h+28)+"px";
+  shell.style.margin="0";
+  const holderW=d.w*scale+18*scale,holderH=(d.h+40)*scale;
+  shell.style.width=d.w+18+"px";shell.style.height=(d.h+40)+"px";
   shell.parentElement.style.minHeight=Math.max(480,holderH+34)+"px";
   dimensions.textContent=d.label+" · "+d.w+" × "+d.h+" · "+(zoomMode==="fit"?"Fit to window":"100% zoom");
   label.textContent="NEXUS · "+d.label.toUpperCase()+" PREVIEW";
