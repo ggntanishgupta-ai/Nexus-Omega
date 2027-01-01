@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 import httpx
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -38,6 +39,16 @@ async def protect_api(request: Request, call_next):
             if not hmac.compare_digest(supplied, ACCESS_KEY):
                 return JSONResponse({"detail":"Workspace locked. Enter the access key to continue."}, status_code=401)
     return await call_next(request)
+
+# Allow the public GitHub Pages browser client to call this private-key-protected API.
+# The access-key middleware still authenticates every protected API request.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://ggntanishgupta-ai.github.io"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["content-type", "x-nexus-key"],
+)
 
 def now():
     return datetime.now(timezone.utc).isoformat()
