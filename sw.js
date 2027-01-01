@@ -1,4 +1,4 @@
-const CACHE = "nexus-omega-shell-v1";
+const CACHE = "nexus-omega-shell-v2";
 const SHELL = ["./", "./index.html", "./nexus-ai.js", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
