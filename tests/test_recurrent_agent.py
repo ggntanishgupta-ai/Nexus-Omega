@@ -127,3 +127,25 @@ def test_browser_local_chat_is_saved_without_server_inference():
     assert history.status_code == 200
     assert [x["role"] for x in history.json()] == ["user", "assistant"]
     assert history.json()[1]["content"] == "This reply was generated locally in the browser."
+
+
+def test_browser_local_specialists_feed_the_recurrent_attention_policy():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.recurrent_agent import MODULES
+
+    client = TestClient(app)
+    drafts = {module: f"On-device specialist draft for {module}." for module in MODULES}
+    response = client.post(
+        "/api/agent/cycle",
+        json={
+            "task": "Compare the five specialist proposals",
+            "context": "Local browser model generated the drafts.",
+            "specialist_outputs": drafts,
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["generation_mode"] == "browser_local_language_model"
+    assert len(body["all_specialist_outputs"]) == 5
+    assert all(x["content"].startswith("On-device specialist draft") for x in body["all_specialist_outputs"])
