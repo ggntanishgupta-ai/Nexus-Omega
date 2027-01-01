@@ -84,7 +84,7 @@ async def model_specialists(task:str, context:str, world_text:str, goals:list[st
 
         candidate = raw.strip()
         if candidate.startswith("```"):
-            candidate = re.sub(r"^\\```(?:json)?\\s*|\\s*\\```$", "", candidate, flags=re.IGNORECASE)
+            candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.IGNORECASE)
         parsed = json.loads(candidate)
         if isinstance(parsed, dict):
             parsed = parsed.get("modules", parsed.get("specialists", []))
