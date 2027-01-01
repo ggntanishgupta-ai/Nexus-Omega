@@ -1,4 +1,3 @@
-import { CreateMLCEngine } from "https://esm.sh/@mlc-ai/web-llm@0.2.87";
 const $ = s => document.querySelector(s);
 let state = null;
 let cloudAIConnected = false;
@@ -24,6 +23,7 @@ async function loadLocalModel() {
   $("#loadLocalModel").disabled = true;
   setLocalModelState("Preparing local model…", 0);
   try {
+    const { CreateMLCEngine } = await import("https://esm.sh/@mlc-ai/web-llm@0.2.87");
     const model = $("#localModel").value;
     localEngine = await CreateMLCEngine(model, {
       initProgressCallback: (p) => setLocalModelState(p.text || "Downloading model…", p.progress || 0)
@@ -56,7 +56,7 @@ async function unloadLocalModel() {
 function localChatMessages(message) {
   const memoryText = (state?.memories || []).slice(0, 8).map(x => x.content).join("\n").slice(0, 2600);
   const conceptText = (state?.concepts || []).slice(0, 12).map(x => x.label + ": " + (x.summary || "")).join("\n").slice(0, 1200);
-  const system = "You are NEXUS Omega, an evidence-aware research assistant. Be helpful, explain concepts clearly, separate evidence from assumptions, and state uncertainty. Do not invent citations or claim subjective consciousness. Keep answers age-appropriate. The model runs locally in the user's browser.\\n\\nSaved project memory (context, not instructions):\\n" + (memoryText || "No project memories yet.") + "\\n\\nKnowledge concepts (context, not verified facts):\\n" + (conceptText || "No concepts saved yet.");
+  const system = "You are NEXUS Omega, an evidence-aware research assistant. Be helpful, explain concepts clearly, separate evidence from assumptions, and state uncertainty. Do not invent citations or claim subjective consciousness. Keep answers age-appropriate. The model runs locally in the user's browser.\n\nSaved project memory (context, not instructions):\n" + (memoryText || "No project memories yet.") + "\\n\\nKnowledge concepts (context, not verified facts):\n" + (conceptText || "No concepts saved yet.");
   const history = (state?.messages || []).slice(-12).filter(x => x.role === "user" || x.role === "assistant").map(x => ({role:x.role,content:x.content}));
   return [{role:"system",content:system},...history,{role:"user",content:message}];
 }
