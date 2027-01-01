@@ -23,9 +23,9 @@ function loadCloudSession(){
   $("cloudKey").value=cloudConfig.accessKey||"";
 }
 async function connectCloud(){
-  const baseUrl=$("cloudUrl").value.trim().replace(/\\/+$/,"");
+  let baseUrl=$("cloudUrl").value.trim();while(baseUrl.endsWith("/"))baseUrl=baseUrl.slice(0,-1);
   const accessKey=$("cloudKey").value.trim();
-  if(!/^https:\\/\\//i.test(baseUrl)||!accessKey){$("cloudState").textContent="Enter a valid HTTPS URL and access key.";return;}
+  if(!baseUrl.startsWith("https://")||!accessKey){$("cloudState").textContent="Enter a valid HTTPS URL and access key.";return;}
   $("cloudState").textContent="Checking secure connection…";
   try{
     const response=await fetch(baseUrl+"/api/bootstrap",{headers:{"X-Nexus-Key":accessKey},cache:"no-store"});
