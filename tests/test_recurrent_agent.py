@@ -102,3 +102,28 @@ def test_specialist_generator_rejects_malformed_model_output(monkeypatch):
     assert outputs is None
     assert mode == "rule_based_fallback"
     assert note == "JSONDecodeError"
+
+
+def test_browser_local_chat_is_saved_without_server_inference():
+    import uuid
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    conversation_id = "local-test-" + uuid.uuid4().hex
+    response = client.post(
+        "/api/chat/local",
+        json={
+            "conversation_id": conversation_id,
+            "project_id": "default",
+            "message": "Explain a simple test prompt.",
+            "response": "This reply was generated locally in the browser.",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["saved"] is True
+    assert response.json()["inference"] == "browser_local"
+    history = client.get("/api/conversations/" + conversation_id)
+    assert history.status_code == 200
+    assert [x["role"] for x in history.json()] == ["user", "assistant"]
+    assert history.json()[1]["content"] == "This reply was generated locally in the browser."
