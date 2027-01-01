@@ -295,7 +295,7 @@ async function generateLocalSpecialists(task, context) {
  let raw="";
  for await(const chunk of stream) raw+=chunk.choices?.[0]?.delta?.content||"";
  let candidate=raw.trim();
- if(candidate.startsWith("```"))candidate=candidate.replace(/^\```(?:json)?\s*|\s*\```$/i,"");
+ if(candidate.startsWith(String.fromCharCode(96).repeat(3)))candidate=candidate.replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/i,"");
  const parsed=JSON.parse(candidate);
  const required=["reasoning","memory","world_model","planning","metacognition"];
  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||required.some(k=>typeof parsed[k]!=="string"||!parsed[k].trim())) {
