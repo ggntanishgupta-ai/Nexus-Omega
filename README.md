@@ -117,3 +117,14 @@ MIT. See `LICENSE`.
 4. Optional hosted AI: configure an OpenAI-compatible provider's base URL, model name and API key as `NEXUS_LLM_BASE_URL`, `NEXUS_LLM_MODEL` and `NEXUS_LLM_API_KEY`. Never put a provider key in GitHub source code. Without these settings, scholarly search and workspace features work, but model chat remains unavailable unless local Ollama is reachable.
 
 **Free-tier limitations:** Render free services sleep after 15 minutes without traffic and use an ephemeral filesystem. The SQLite workspace can be erased on sleep/restart/redeploy. Export a workspace backup regularly; this is a preview deployment, not reliable long-term continuity or production hosting. A configured language-model API may have separate limits or charges; choose a genuinely free plan and check its terms before adding a key. The app is not a conscious system; its self-model is measurable software introspection.
+
+
+## Hybrid browser + cloud client
+
+The GitHub Pages browser client now supports an optional connection to the protected FastAPI backend. The connection is opt-in, uses HTTPS, stores the access key in the current browser session only, and falls back to local WebLLM inference when the cloud request fails and a local model is loaded.
+
+- Public browser origin allowed by the backend: `https://ggntanishgupta-ai.github.io`
+- Cloud chat uses a per-browser conversation ID and the existing protected `/api/chat` endpoint.
+- Keep `NEXUS_ACCESS_KEY` in Render's secret environment; never copy it into repository files.
+- Configure a model provider separately using Render environment secrets. Without an AI provider or reachable Ollama model, the cloud backend can store messages but cannot generate model replies.
+- The browser interface and FastAPI backend deploy independently: GitHub Pages serves the static browser client; Render runs the API backend.
