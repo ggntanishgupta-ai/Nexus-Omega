@@ -54,3 +54,16 @@ textarea,input,select{border-radius:10px}textarea:focus,input:focus{box-shadow:0
 #knowledgeDiscoveryStatus,#federatedStatus{overflow-wrap:anywhere}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.outcome-form{grid-template-columns:1fr}.outcome-form button{width:100%}}
 \n/* 0.8 recurrent agent */\n#agentCycleResult .item:first-child{border-left:2px solid var(--cyan)}\n#agentWeights>div{min-width:0}\n
+ 
+/* On-device model controls for hybrid browser inference */
+.local-engine-bar{margin:0 18px 12px;padding:13px 14px;border:1px solid #29445a;border-radius:13px;background:linear-gradient(130deg,#0d1b2b,#0b1421)}
+.local-engine-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.local-engine-head label{display:block;font:9px 'DM Mono',monospace;letter-spacing:.13em;color:#9bece5}
+.local-engine-state{font-size:11px;color:var(--muted);margin-top:4px}
+.local-engine-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.local-engine-controls select{max-width:220px;min-width:0}
+.local-engine-controls button{padding:8px 11px;font-size:11px}
+.local-engine-progress{height:5px;margin:10px 0 7px;border-radius:20px;background:#07101b;overflow:hidden}
+.local-engine-progress>div{height:100%;width:0;background:linear-gradient(90deg,#63d8e6,#a78bfa);transition:width .2s}
+#localModelHint{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:700px){.local-engine-controls{width:100%}.local-engine-controls select{width:100%;max-width:none}.local-engine-controls button{flex:1}.local-engine-bar{margin:0 8px 10px}}
