@@ -34,6 +34,7 @@ class CycleIn(BaseModel):
     project_id:str="default"
     task:str=Field(min_length=5,max_length=2000)
     context:str=Field(default="",max_length=4000)
+    specialist_outputs: dict[str, str] | None = None
 class FeedbackIn(BaseModel):
     reward:float=Field(ge=-1,le=1)
     notes:str=Field(default="",max_length=1500)
@@ -121,9 +122,27 @@ async def run_cycle(b:CycleIn):
       {"module":"planning","content":"Planning proposal: split the task into evidence gathering, analysis, a small reversible test, and review. Previous tasks: "+("; ".join(prior) or "none"),"salience":.75,"relevance":.9,"uncertainty":.5,"confidence":.75},
       {"module":"metacognition","content":"Self-monitoring proposal: disclose uncertainty, check evidence quality, look for contradictions, and record prediction errors. Context supplied: "+(b.context[:900] or "none"),"salience":.8,"relevance":.85,"uncertainty":.95,"confidence":.8}
     ]
-    model_outputs,model_mode,model_note=await model_specialists(b.task,b.context,world_text,goals)
+    model_outputs = None
+    model_mode = "rule_based_fallback"
+    model_note = "No language model configured."
+    supplied = b.specialist_outputs or {}
+    if set(supplied) == set(MODULES) and all(
+        isinstance(supplied.get(module), str)
+        and 1 <= len(supplied[module].strip()) <= 6000
+        for module in MODULES
+    ):
+        model_outputs = {module: supplied[module].strip() for module in MODULES}
+        model_mode = "browser_local_language_model"
+        model_note = "Five specialist drafts were generated on-device and then ranked by the server's bounded learning policy."
+    else:
+        model_outputs, model_mode, model_note = await model_specialists(
+            b.task, b.context, world_text, goals
+        )
+        if supplied:
+            model_note = "Browser specialist set was incomplete or invalid; " + model_note
     if model_outputs:
-        for p in proposals:p["content"]=model_outputs[p["module"]][:1800]
+        for p in proposals:
+            p["content"] = model_outputs[p["module"]][:1800]
     learned=weights_for(b.project_id)
     # Task affinity gives every specialist a fair chance to win on relevant tasks;
     # without this, the same high-baseline module would monopolise all feedback.
