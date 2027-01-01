@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>NEXUS Studio · Live Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101b2b;--line:#263a51;--muted:#8ea1b8;--text:#edf4fc;--cyan:#8ce8e3;--purple:#b9a6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#18394a 0,transparent 42%),var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,select,textarea{font:inherit}button{cursor:pointer}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#0a111de8;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border:1px solid #4c8795;background:linear-gradient(145deg,#174b5a,#13243a);border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-weight:800;font-size:18px}.brand b{font-size:13px;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font:9px ui-monospace,monospace;letter-spacing:.12em;margin-top:4px}.header-right{display:flex;gap:9px;align-items:center}.live{font:9px ui-monospace,monospace;color:var(--cyan);border:1px solid #315568;padding:7px 10px;border-radius:20px;letter-spacing:.1em}
+.btn{border:1px solid #34516b;background:#132337;color:#d9e8f4;border-radius:9px;padding:9px 12px;font-size:11px}.btn:hover{border-color:var(--cyan);color:var(--cyan)}.btn.active{border-color:#56a8b2;background:#173e4b;color:#cafffb}.btn.primary{background:linear-gradient(135deg,#246a73,#194453);border-color:#4b9ca7;color:#efffff;font-weight:700}
+main{max-width:1600px;margin:auto;padding:24px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px}
+aside,.workspace{min-width:0}.card{border:1px solid var(--line);background:linear-gradient(145deg,#121f30,#0c1725);border-radius:15px;padding:17px;margin-bottom:14px;box-shadow:0 16px 40px #0002}
+.kicker{font:9px ui-monospace,monospace;color:var(--cyan);letter-spacing:.14em}.card h2{font-size:16px;margin:8px 0}.card p{font-size:11px;color:var(--muted);line-height:1.65;margin:6px 0}
+.device-list{display:grid;gap:7px;margin-top:14px}.device{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}.device span:last-child{font:9px ui-monospace,monospace;color:var(--muted)}
+.tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.notes{width:100%;min-height:120px;resize:vertical;background:#091321;border:1px solid #2b4057;border-radius:10px;color:var(--text);padding:11px;outline:none;font-size:12px;line-height:1.5;margin-top:9px}.notes:focus{border-color:var(--cyan)}
+.note-status{min-height:24px;font-size:10px;color:var(--muted);padding-top:8px}
+.workspace-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.workspace-head h1{font-size:20px;margin:0}.workspace-head p{margin:4px 0;color:var(--muted);font-size:11px}
+.stage{border:1px solid #2b4057;border-radius:17px;background:radial-gradient(ellipse at 50% 0%,#203247,#0a111c 70%);min-height:680px;padding:24px;display:flex;align-items:center;justify-content:center;overflow:auto}
+.device-shell{flex:none;background:#05080e;border:1px solid #52677a;border-radius:18px;padding:9px;box-shadow:0 30px 90px #0009;position:relative}
+.device-top{height:19px;display:flex;align-items:center;justify-content:space-between;padding:0 5px 7px;color:#8295aa;font:8px ui-monospace,monospace;letter-spacing:.08em}
+.device-dots{display:flex;gap:4px}.device-dots i{width:6px;height:6px;border-radius:50%;background:#42536a;display:block}
+.screen-clip{overflow:hidden;border-radius:9px;background:#080d18}.screen{border:0;display:block;background:#080d18;transform-origin:top left}
+.statusbar{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font:9px ui-monospace,monospace;padding:11px 2px 0}
+.info{display:flex;gap:10px;align-items:flex-start}.info .glyph{font-size:18px;color:var(--cyan)}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:14px}.controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}aside .card{margin:0}.stage{min-height:560px;padding:15px}}
+@media(max-width:600px){header{padding:0 12px;height:58px}.brand small{display:none}.live{display:none}.header-right .btn{padding:8px}.controls-grid{grid-template-columns:1fr}aside{grid-template-columns:1fr}main{padding:10px}.workspace-head{align-items:flex-start;flex-direction:column}.stage{min-height:540px;padding:9px}.statusbar{font-size:8px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">N</div><div><b>NEXUS STUDIO</b><small>LIVE DEVELOPMENT PREVIEW</small></div></div>
+  <div class="header-right"><span class="live" id="liveState">● LIVE PREVIEW</span><button class="btn" id="openApp">Open app ↗</button></div>
+</header>
+<main>
+  <aside>
+    <section class="card">
+      <div class="kicker">DEVICE EMULATOR</div>
+      <h2>Preview size</h2>
+      <p>Choose a screen size. This loads the real NEXUS app inside the frame, not a static picture.</p>
+      <div class="device-list">
+        <button class="btn device" data-device="desktop"><span>▰ Desktop</span><span>1440 × 900</span></button>
+        <button class="btn device active" data-device="laptop"><span>▱ Laptop</span><span>1280 × 800</span></button>
+        <button class="btn device" data-device="tablet"><span>▯ Tablet</span><span>820 × 1180</span></button>
+        <button class="btn device" data-device="phone"><span>▯ Phone</span><span>390 × 844</span></button>
+      </div>
+      <div class="tools"><button class="btn" id="reload">↻ Reload preview</button><button class="btn" id="fit">Fit screen</button></div>
+    </section>
+    <section class="card">
+      <div class="kicker">DESIGN REVIEW</div>
+      <h2>Tell me what to change</h2>
+      <p>Write what should look or work differently. Copy the note and paste it into our NEXUS chat; I’ll update the real app and refresh this preview.</p>
+      <textarea class="notes" id="changeNote" placeholder="Example: When I tap Cognitive Architecture, I want the five modules to appear as animated cards…"></textarea>
+      <div class="tools"><button class="btn primary" id="copyNote">Copy change note</button><button class="btn" id="clearNote">Clear</button></div>
+      <div class="note-status" id="noteStatus" role="status"></div>
+    </section>
+    <section class="card info">
+      <div class="glyph">↗</div><div><div class="kicker">HOW THIS WORKS</div><p>The preview is interactive. You can tap tabs, open Chat, test controls and resize the device. It uses your actual NEXUS deployment and workspace.</p></div>
+    </section>
+  </aside>
+  <section class="workspace">
+    <div class="workspace-head"><div><h1>Live app preview</h1><p id="dimensions">Laptop · 1280 × 800 · Fit to window</p></div><span class="live" id="frameState">LOADING APP…</span></div>
+    <div class="stage" id="stage">
+      <div class="device-shell" id="deviceShell">
+        <div class="device-top"><span id="deviceLabel">NEXUS · LAPTOP PREVIEW</span><span class="device-dots"><i></i><i></i><i></i></span></div>
+        <div class="screen-clip" id="screenClip"><iframe class="screen" id="appFrame" title="Interactive NEXUS Omega live preview" src="/" loading="eager" allow="clipboard-read; clipboard-write; webgpu"></iframe></div>
+      </div>
+    </div>
+    <div class="statusbar"><span>REAL APP · INTERACTIVE VIEWPORT</span><span id="scaleStatus">Scaling to fit</span><span>Changes deploy to the same NEXUS project</span></div>
+  </section>
+</main>
+<script>
+(function(){
+ const sizes={desktop:{label:"Desktop",w:1440,h:900},laptop:{label:"Laptop",w:1280,h:800},tablet:{label:"Tablet",w:820,h:1180},phone:{label:"Phone",w:390,h:844}};
+ const stage=document.getElementById("stage"),shell=document.getElementById("deviceShell"),clip=document.getElementById("screenClip"),frame=document.getElementById("appFrame");
+ const dimensions=document.getElementById("dimensions"),label=document.getElementById("deviceLabel"),scaleStatus=document.getElementById("scaleStatus"),frameState=document.getElementById("frameState");
+ let current="laptop",zoomMode="fit",scale=1;
+ function resize(){
+  const d=sizes[current],availableW=Math.max(250,stage.clientWidth-42),availableH=Math.max(300,stage.clientHeight-70);
+  scale=zoomMode==="100"?1:Math.min(1,availableW/d.w,availableH/d.h);
+  const sw=Math.round(d.w*scale),sh=Math.round(d.h*scale);
+  shell.style.width=(d.w+18)+"px";shell.style.padding="9px";
+  clip.style.width=d.w+"px";clip.style.height=d.h+"px";
+  frame.style.width=d.w+"px";frame.style.height=d.h+"px";frame.style.transform="scale("+scale+")";
+  shell.style.transform="scale("+scale+")";shell.style.transformOrigin="center center";
+  shell.style.margin=(sh*(1-scale)/2)+"px "+(sw*(1-scale)/2)+"px";
+  const holderW=d.w*scale+18*scale,holderH=(d.h+28)*scale;
+  shell.style.width=d.w+18+"px";shell.style.height=(d.h+28)+"px";
+  shell.parentElement.style.minHeight=Math.max(480,holderH+34)+"px";
+  dimensions.textContent=d.label+" · "+d.w+" × "+d.h+" · "+(zoomMode==="fit"?"Fit to window":"100% zoom");
+  label.textContent="NEXUS · "+d.label.toUpperCase()+" PREVIEW";
+  scaleStatus.textContent="Preview scale "+Math.round(scale*100)+"%";
+  stage.style.overflow=zoomMode==="100"?"auto":"hidden";
+ }
+ function select(key){
+  current=key;document.querySelectorAll("[data-device]").forEach(b=>b.classList.toggle("active",b.dataset.device===key));zoomMode="fit";resize();
+ }
+ document.querySelectorAll("[data-device]").forEach(b=>b.addEventListener("click",()=>select(b.dataset.device)));
+ document.getElementById("reload").addEventListener("click",()=>{frameState.textContent="RELOADING…";frame.contentWindow.location.reload();});
+ document.getElementById("fit").addEventListener("click",()=>{zoomMode="fit";resize();});
+ document.getElementById("openApp").addEventListener("click",()=>window.open("/","_blank","noopener"));
+ frame.addEventListener("load",()=>{frameState.textContent="APP LOADED";document.getElementById("liveState").textContent="● LIVE PREVIEW";});
+ frame.addEventListener("error",()=>{frameState.textContent="PREVIEW ERROR";});
+ window.addEventListener("resize",resize);
+ document.getElementById("copyNote").addEventListener("click",async()=>{
+  const v=document.getElementById("changeNote").value.trim(),s=document.getElementById("noteStatus");
+  if(!v){s.textContent="Write a change request first.";return;}
+  const text="NEXUS change request ("+sizes[current].label+" preview): "+v;
+  try{await navigator.clipboard.writeText(text);s.textContent="Copied. Paste this into our NEXUS chat.";}
+  catch(_){s.textContent="Clipboard access blocked. Select and copy the note manually: "+text;}
+ });
+ document.getElementById("clearNote").addEventListener("click",()=>{document.getElementById("changeNote").value="";document.getElementById("noteStatus").textContent="Note cleared.";});
+ select("laptop");
+})();
+</script>
+</body>
+</html>
