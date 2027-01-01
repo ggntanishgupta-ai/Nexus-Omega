@@ -159,6 +159,12 @@ class ChatIn(BaseModel):
     project_id: str = "default"
     message: str = Field(min_length=1, max_length=12000)
 
+class LocalChatIn(BaseModel):
+    conversation_id: str = "welcome"
+    project_id: str = "default"
+    message: str = Field(min_length=1, max_length=12000)
+    response: str = Field(min_length=1, max_length=12000)
+
 class ResearchIn(BaseModel):
     project_id: str = "default"
     objective: str = Field(min_length=8, max_length=1000)
@@ -273,6 +279,34 @@ async def chat(body: ChatIn):
                   (str(uuid.uuid4()), body.conversation_id, "assistant", answer, now()))
     audit(body.project_id, "chat_message", {"conversation_id":body.conversation_id})
     return {"answer":answer}
+
+@app.post("/api/chat/local")
+def save_local_chat(body: LocalChatIn):
+    """Persist a response generated in the user's browser; inference stays on-device."""
+    with conn() as c:
+        project = c.execute("SELECT id FROM projects WHERE id=?", (body.project_id,)).fetchone()
+        if not project:
+            raise HTTPException(404, "Project not found")
+        conversation = c.execute(
+            "SELECT id FROM conversations WHERE id=? AND project_id=?",
+            (body.conversation_id, body.project_id),
+        ).fetchone()
+        if not conversation:
+            c.execute(
+                "INSERT INTO conversations VALUES(?,?,?,?)",
+                (body.conversation_id, body.project_id, "Local browser conversation", now()),
+            )
+        stamp = now()
+        c.execute(
+            "INSERT INTO messages VALUES(?,?,?,?,?)",
+            (str(uuid.uuid4()), body.conversation_id, "user", body.message, stamp),
+        )
+        c.execute(
+            "INSERT INTO messages VALUES(?,?,?,?,?)",
+            (str(uuid.uuid4()), body.conversation_id, "assistant", body.response, now()),
+        )
+    audit(body.project_id, "local_chat_saved", {"conversation_id": body.conversation_id})
+    return {"saved": True, "inference": "browser_local"}
 
 async def provider_search(objective: str):
     results = []
