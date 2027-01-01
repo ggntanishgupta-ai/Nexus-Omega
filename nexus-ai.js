@@ -3,6 +3,8 @@ import { CreateMLCEngine } from "https://esm.sh/@mlc-ai/web-llm@0.2.87";
 const $ = (id) => document.getElementById(id);
 const STORE = "nexus-omega-browser-chat-v1";
 const CLOUD_STORE = "nexus-omega-hybrid-session-v1";
+const CONVERSATION_KEY = "nexus-omega-hybrid-conversation-v1";
+const CONVERSATION_ID = (() => { let id = sessionStorage.getItem(CONVERSATION_KEY); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : "nexus-" + Date.now()); sessionStorage.setItem(CONVERSATION_KEY, id); } return id; })();
 let engine = null, busy = false, history = [], cloudConfig = {baseUrl:"",accessKey:""}, cloudReady = false;
 const systemPrompt = "You are NEXUS Omega, a careful, curious, evidence-aware AI assistant. Explain concepts clearly, distinguish facts from guesses, and state uncertainty. Do not claim consciousness or feelings. Do not invent sources or capabilities. Keep explanations age-appropriate.";
 
@@ -50,7 +52,7 @@ async function loadModel(){
   finally{$("load").disabled=false;updateSend();}
 }
 async function cloudReply(message){
-  const response=await fetch(cloudConfig.baseUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json","X-Nexus-Key":cloudConfig.accessKey},body:JSON.stringify({conversation_id:"hybrid-browser",project_id:"default",message})});
+  const response=await fetch(cloudConfig.baseUrl+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json","X-Nexus-Key":cloudConfig.accessKey},body:JSON.stringify({conversation_id:CONVERSATION_ID,project_id:"default",message})});
   if(!response.ok)throw new Error(response.status===401?"Cloud access key expired or rejected.":"Cloud chat returned HTTP "+response.status);
   const data=await response.json();if(typeof data.answer!=="string"||!data.answer.trim())throw new Error("Cloud server returned no answer.");return data.answer;
 }
@@ -87,5 +89,6 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 $("clear").addEventListener("click",()=>{history=[];save();render();});
 try{history=JSON.parse(localStorage.getItem(STORE)||"[]");if(!Array.isArray(history))history=[];}catch{history=[];}
 loadCloudSession();render();updateSend();
+if(cloudConfig.baseUrl && cloudConfig.accessKey){$("cloudUrl").value=cloudConfig.baseUrl;$("cloudKey").value=cloudConfig.accessKey;connectCloud();}
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 if(!("gpu" in navigator)){setState("WebGPU unavailable");progress("Connect the cloud brain or use a browser/device with WebGPU for local inference.",0);}
